@@ -355,6 +355,20 @@
   @keyframes shine { 60%, 100% { left: 140%; } }
   .cup.selected { outline: 5px solid #fff; outline-offset: 5px; }
 
+  #lang {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 12px;
+    z-index: 3;
+    padding: 8px 18px;
+    font-size: 1.3rem;
+    color: #fff;
+    background: rgba(0,0,0,.55);
+    border: 2px solid #fff;
+    border-radius: 12px;
+  }
+  body.league-page #lang { display: none; }
+
   @media (orientation: portrait) {
     h1 { font-size: 16.5vw; letter-spacing: 2px; line-height: 1; }
     h1 span.small { font-size: .6em; }
@@ -848,6 +862,56 @@
     requestAnimationFrame(drawStands);
   }
   requestAnimationFrame(drawStands);
+</script>
+
+<button id="lang" type="button"></button>
+<script>
+  // ===== LANGUAGE: ENGLISH / POLSKI =====
+  const POLISH = {
+    'Football League': 'Liga Piłkarska',
+    'Simulator': 'Symulator',
+    'CREATE': 'STWÓRZ',
+    '🎮 What do you want to create? 🎮': '🎮 Co chcesz stworzyć? 🎮',
+    'Create Club League ⚽': 'Stwórz ligę klubową ⚽',
+    'Create World Tournament 🏆': 'Stwórz turniej reprezentacji 🏆',
+    '⬅️ Back': '⬅️ Wróć',
+    '🌍 Choose a country ⚽': '🌍 Wybierz kraj ⚽',
+    'England': 'Anglia',
+    'Spain': 'Hiszpania',
+    'France': 'Francja',
+    'Germany': 'Niemcy',
+    'Poland': 'Polska',
+    '✨ Choose your tournament ✨': '✨ Wybierz turniej ✨',
+    'World Cup': 'Mistrzostwa Świata',
+    '🌎 The whole world 🌍': '🌎 Cały świat 🌍',
+    '🌟 Best of Europe ⚽': '🌟 Najlepsi w Europie ⚽'
+  };
+
+  const texts = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const english = node.textContent.trim();
+    if (POLISH[english]) texts.push({ node: node, original: node.textContent, english: english });
+  }
+
+  const langButton = document.getElementById('lang');
+  let language = 'en';
+  try { language = localStorage.getItem('language') || 'en'; } catch (e) {}
+
+  function setLanguage(lang) {
+    language = lang;
+    texts.forEach(t => {
+      t.node.textContent = lang === 'pl' ? t.original.replace(t.english, POLISH[t.english]) : t.original;
+    });
+    document.documentElement.lang = lang;
+    document.title = lang === 'pl' ? 'Symulator Ligi Piłkarskiej' : 'Football League Simulator';
+    langButton.textContent = lang === 'pl' ? '🌐 English' : '🌐 Polski';
+    try { localStorage.setItem('language', lang); } catch (e) {}
+  }
+
+  langButton.addEventListener('click', () => setLanguage(language === 'pl' ? 'en' : 'pl'));
+  setLanguage(language);
 </script>
 </body>
 </html>
