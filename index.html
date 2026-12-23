@@ -7,6 +7,88 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
+<style>
+  /* league page: same background, no stadium */
+  body.league-page .title,
+  body.league-page .pitch,
+  body.league-page #stands,
+  body.league-page .floodlight { display: none; }
+  body.league-page #league { background: transparent; padding-bottom: 80px; }
+
+  .countries {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+  }
+  .country {
+    padding: 18px 10px;
+    font-size: 1.7rem;
+    color: #fff;
+    background: rgba(255,255,255,.12);
+    border: 3px solid rgba(255,255,255,.6);
+    border-radius: 14px;
+  }
+  .country span { display: block; font-size: 2.8rem; }
+  .country.selected { color: #2b1d00; background: #ffd400; border-color: #fff3a6; }
+</style>
+
+<script>
+  // ===== COUNTRY LIST =====
+  const COUNTRIES = [
+    ['🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'England'], ['🇪🇸', 'Spain'], ['🇮🇹', 'Italy'], ['🇩🇪', 'Germany'],
+    ['🇫🇷', 'France'], ['🇵🇱', 'Poland'], ['🇵🇹', 'Portugal'], ['🇳🇱', 'Netherlands'],
+    ['🇧🇪', 'Belgium'], ['🇹🇷', 'Turkey'], ['🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'Scotland'], ['🇬🇷', 'Greece'],
+    ['🇦🇹', 'Austria'], ['🇨🇭', 'Switzerland'], ['🇨🇿', 'Czechia'], ['🇭🇷', 'Croatia'],
+    ['🇧🇷', 'Brazil'], ['🇦🇷', 'Argentina'], ['🇺🇸', 'USA'], ['🇲🇽', 'Mexico'],
+    ['🇸🇦', 'Saudi Arabia'], ['🇯🇵', 'Japan']
+  ];
+
+  const countryList = document.createElement('div');
+  countryList.className = 'countries';
+  COUNTRIES.forEach(([flag, name]) => {
+    const button = document.createElement('button');
+    button.className = 'country';
+    button.innerHTML = '<span>' + flag + '</span>' + name;
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.country').forEach(c => c.classList.remove('selected'));
+      button.classList.add('selected');
+    });
+    countryList.appendChild(button);
+  });
+  document.querySelector('#league .soon').replaceWith(countryList);
+  document.querySelector('#league h2').textContent = '🌍 Choose a country ⚽';
+
+  // ===== OPENING IN A NEW TAB =====
+  function showLeaguePage() {
+    document.body.classList.add('league-page');
+    showScreen('league');
+  }
+
+  // replace the old buttons with copies that do something new
+  function replaceButton(selector, action) {
+    const oldButton = document.querySelector(selector);
+    const newButton = oldButton.cloneNode(true);
+    oldButton.replaceWith(newButton);
+    newButton.addEventListener('click', action);
+  }
+
+  replaceButton('.club', () => {
+    const tab = window.open(location.href.split('#')[0] + '#league', '_blank');
+    if (!tab) showLeaguePage(); // the browser blocked the new tab
+  });
+
+  replaceButton('#league .back', () => {
+    if (window.opener) { window.close(); return; }
+    history.replaceState(null, '', location.href.split('#')[0]);
+    document.body.classList.remove('league-page');
+    showScreen('choice');
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('league-page')) showScreen('league');
+  });
+
+  if (location.hash === '#league') showLeaguePage();
 
   body {
     height: 100vh;
