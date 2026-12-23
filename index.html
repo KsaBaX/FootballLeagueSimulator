@@ -925,5 +925,97 @@
   langButton.addEventListener('click', () => setLanguage(language === 'pl' ? 'en' : 'pl'));
   setLanguage(language);
 </script>
+<script>
+  // ===== TITLE AND BUTTON DRAWN ON CANVAS (phone dark mode keeps canvas colors) =====
+  const heading = document.querySelector('h1');
+  const createButton = document.querySelector('.create');
+  function makeCanvas(parent) {
+    const c = document.createElement('canvas');
+    c.style.cssText = 'position:absolute;pointer-events:none';
+    parent.appendChild(c);
+    return c;
+  }
+  heading.style.position = 'relative';
+  heading.querySelectorAll('span').forEach(span => span.style.visibility = 'hidden');
+  const titleCanvas = makeCanvas(heading);
+  const buttonCanvas = makeCanvas(createButton);
+  createButton.style.cssText = 'color:transparent;background:transparent;border-color:transparent;box-shadow:none';
+
+  function prepare(c, x, y, w, h) {
+    const dpr = window.devicePixelRatio || 1;
+    c.style.left = x + 'px';
+    c.style.top = y + 'px';
+    c.style.width = w + 'px';
+    c.style.height = h + 'px';
+    c.width = w * dpr;
+    c.height = h * dpr;
+    const g = c.getContext('2d');
+    g.scale(dpr, dpr);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    return g;
+  }
+
+  function setFont(g, style) {
+    g.font = style.fontSize + " 'Bebas Neue', Impact, sans-serif";
+    g.letterSpacing = style.letterSpacing;
+  }
+
+  function paint() {
+    const width = heading.offsetWidth;
+    if (!width) return;
+
+    const t = prepare(titleCanvas, 0, 0, width, heading.offsetHeight + 16);
+    heading.querySelectorAll('span').forEach(span => {
+      const style = getComputedStyle(span);
+      const size = parseFloat(style.fontSize);
+      const line = parseFloat(style.lineHeight) || size;
+      setFont(t, style);
+      const lines = [];
+      span.textContent.trim().toUpperCase().split(' ').forEach(word => {
+        const last = lines[lines.length - 1];
+        if (last && t.measureText(last + ' ' + word).width <= width) lines[lines.length - 1] = last + ' ' + word;
+        else lines.push(word);
+      });
+      lines.forEach((text, i) => {
+        const x = width / 2;
+        const y = span.offsetTop + line * (i + 0.5);
+        const gold = t.createLinearGradient(width * 0.05, 0, width * 0.95, 0);
+        ['#ffffff', '#ffe259', '#ffa751', '#ffe259', '#ffffff']
+          .forEach((color, n) => gold.addColorStop(n / 4, color));
+        t.fillStyle = '#3a1d00';
+        t.fillText(text, x, y + size * 0.06);
+        t.fillStyle = gold;
+        t.fillText(text, x, y);
+      });
+    });
+
+    const w = createButton.offsetWidth, h = createButton.offsetHeight;
+    const b = prepare(buttonCanvas, -3, -3, w, h + 6);
+    function box(y, color) {
+      b.fillStyle = color;
+      b.beginPath();
+      b.roundRect(0, y, w, h, 14);
+      b.fill();
+    }
+    box(6, '#a87400');
+    const yellow = b.createLinearGradient(0, 0, 0, h);
+    yellow.addColorStop(0, '#ffe94d');
+    yellow.addColorStop(1, '#ffc400');
+    box(0, yellow);
+    setFont(b, getComputedStyle(createButton));
+    b.fillStyle = '#2b1d00';
+    b.fillText(createButton.firstChild.textContent.trim(), w / 2, h / 2 + 2);
+  }
+
+  const sizes = new ResizeObserver(paint);
+  sizes.observe(heading);
+  sizes.observe(createButton);
+  const words = new MutationObserver(paint);
+  heading.querySelectorAll('span').forEach(span => words.observe(span, { childList: true, characterData: true, subtree: true }));
+  words.observe(createButton, { childList: true, characterData: true, subtree: true });
+  document.fonts.ready.then(paint);
+  document.fonts.load("40px 'Bebas Neue'").then(paint);
+</script>
 </body>
 </html>
