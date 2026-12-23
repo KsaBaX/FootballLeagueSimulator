@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football League Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: 'Bebas Neue', Impact, sans-serif;
+    background: linear-gradient(-45deg, #050b2e, #2a0a5e, #004e64, #06210f);
+    background-size: 400% 400%;
+    animation: tlo 18s ease infinite;
+  }
+  @keyframes tlo {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+
+  /* Reflektory stadionowe */
+  .reflektor {
+    position: fixed;
+    top: -20vh;
+    width: 28vw;
+    height: 130vh;
+    background: linear-gradient(to bottom, rgba(255,255,255,.22), transparent 80%);
+    clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+    transform-origin: top center;
+    filter: blur(8px);
+    pointer-events: none;
+  }
+  .lewy  { left: -2vw;  animation: swiecL 7s ease-in-out infinite alternate; }
+  .prawy { right: -2vw; animation: swiecP 9s ease-in-out infinite alternate; }
+  @keyframes swiecL { from { transform: rotate(-10deg); } to { transform: rotate(-38deg); } }
+  @keyframes swiecP { from { transform: rotate(10deg); }  to { transform: rotate(38deg); } }
+
+  /* Murawa w perspektywie */
+  .boisko {
+    position: fixed;
+    bottom: 0;
+    left: -25%;
+    width: 150%;
+    height: 34vh;
+    background: repeating-linear-gradient(90deg, #0f7a35 0 8%, #0c6a2d 8% 16%);
+    transform: perspective(500px) rotateX(48deg);
+    transform-origin: bottom;
+    border-top: 4px solid rgba(255,255,255,.7);
+    pointer-events: none;
+  }
+  .boisko::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 32vh;
+    height: 32vh;
+    border: 4px solid rgba(255,255,255,.6);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .boisko::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: rgba(255,255,255,.6);
+  }
+
+  #gra { position: fixed; inset: 0; z-index: 2; }
+  #trybuny { position: fixed; left: 0; pointer-events: none; }
+
+  /* Tło za napisem */
+  .promienie {
+    position: fixed;
+    left: 50%;
+    top: 36%;
+    width: 170vmax;
+    height: 170vmax;
+    margin: -85vmax 0 0 -85vmax;
+    background: repeating-conic-gradient(rgba(255,215,110,.13) 0 7deg, transparent 7deg 18deg);
+    -webkit-mask-image: radial-gradient(circle, #000 5%, transparent 48%);
+    mask-image: radial-gradient(circle, #000 5%, transparent 48%);
+    animation: obrot 60s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes obrot { to { transform: rotate(360deg); } }
+
+  .poswiata {
+    position: fixed;
+    left: 50%;
+    top: 36%;
+    width: min(1100px, 100vw);
+    height: 55vh;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(255,150,40,.4), rgba(190,50,220,.25) 50%, transparent);
+    animation: puls 3.5s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes puls { from { opacity: .6; } to { opacity: 1; } }
+
+  .gwiazda {
+    position: fixed;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px 2px #9fe8ff;
+    animation: migaj 2.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes migaj { 0%, 100% { opacity: .1; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.2); } }
+
+  .gwiazdki {
+    margin-top: 14px;
+    font-size: clamp(1.4rem, 3.5vw, 2.6rem);
+    color: #ffe259;
+    letter-spacing: 14px;
+    text-shadow: 0 0 15px #ffa751;
+  }
+  .gwiazdki::before, .gwiazdki::after {
+    content: "";
+    display: inline-block;
+    width: 18vw;
+    height: 3px;
+    margin: 0 14px;
+    vertical-align: middle;
+    background: linear-gradient(90deg, transparent, #ffe259, transparent);
+  }
+
+  .tytul {
+    position: fixed;
+    top: 36%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 95%;
+    text-align: center;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+  h1 {
+    font-weight: 400;
+    font-size: clamp(3rem, 10vw, 9rem);
+    line-height: .95;
+    letter-spacing: 4px;
+    animation: unoszenie 4s ease-in-out infinite;
+  }
+  h1 span {
+    padding-bottom: .14em;
+    margin-bottom: -.08em;
+    display: block;
+    background: linear-gradient(90deg, #fff, #ffe259, #ffa751, #ffe259, #fff);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 25px rgba(255,190,60,.55));
+    animation: polysk 4s linear infinite;
+  }
+  h1 span.maly { font-size: .65em; }
+  @keyframes polysk    { to { background-position: 200% center; } }
+  @keyframes unoszenie { 50% { transform: translateY(-12px); } }
+
+  .team {
+    position: fixed;
+    left: 20px;
+    bottom: 16px;
+    z-index: 3;
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+    color: #fff;
+    text-shadow: 0 0 8px #00e5ff, 0 0 20px #00e5ff;
+  }
+</style>
+</head>
+<body>
+
+  <div class="promienie"></div>
+  <div class="poswiata"></div>
+  <div class="reflektor lewy"></div>
+  <div class="reflektor prawy"></div>
+  <canvas id="trybuny"></canvas>
+  <div class="boisko"></div>
+
+  <div class="tytul">
+    <h1>
+      <span>Football League</span>
+      <span class="maly">Simulator</span>
+    </h1>
+    <div class="gwiazdki">★★★</div>
+  </div>
+
+  <canvas id="gra"></canvas>
+
+  <div class="team">KsaBaXTEAM</div>
+
+<script>
+  const canvas = document.getElementById('gra');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+
+  function rozmiar() {
+    const dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', rozmiar);
+  rozmiar();
+
+  // ===== USTAWIENIA (możesz zmieniać) =====
+  const GRAWITACJA = 0.18;    // jak szybko spadają
+  const SILA_ODBICIA = 9;     // jak mocno odbija je myszka
+  const MAX_PILEK = 12;
+  const CO_ILE = [700, 2000]; // nowa piłka co 0,7 - 2 sekundy
+
+  const mysz = { x: -999, y: -999 };
+  window.addEventListener('pointermove', e => { mysz.x = e.clientX; mysz.y = e.clientY; });
+  window.addEventListener('pointerdown', e => { mysz.x = e.clientX; mysz.y = e.clientY; });
+  window.addEventListener('pointerup', e => { if (e.pointerType === 'touch') mysz.x = mysz.y = -999; });
+  document.addEventListener('pointerleave', () => { mysz.x = mysz.y = -999; });
+
+  const pilki = [];
+
+  function nowaPilka() {
+    if (pilki.length >= MAX_PILEK || document.hidden) return;
+    const r = 20 + Math.random() * 18;
+    pilki.push({
+      x: r + Math.random() * (W - 2 * r),
+      y: -r,
+      vx: (Math.random() - 0.5) * 3,
+      vy: Math.random() * 2,
+      r: r,
+      kat: Math.random() * Math.PI * 2,
+      odbicia: 0
+    });
+  }
+
+  function planuj() {
+    nowaPilka();
+    setTimeout(planuj, CO_ILE[0] + Math.random() * (CO_ILE[1] - CO_ILE[0]));
+  }
+  planuj();
+
+  function pieciokat(x, y, r, obrot) {
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a = obrot + i * Math.PI * 2 / 5;
+      ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function rysuj(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    ctx.save();
+    ctx.rotate(p.kat);
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.clip();
+
+    ctx.fillStyle = '#161616';
+    ctx.strokeStyle = '#555';
+    ctx.lineWidth = 1.5;
+    pieciokat(0, 0, p.r * 0.36, -Math.PI / 2);
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * p.r * 0.36, Math.sin(a) * p.r * 0.36);
+      ctx.lineTo(Math.cos(a) * p.r * 0.72, Math.sin(a) * p.r * 0.72);
+      ctx.stroke();
+      pieciokat(Math.cos(a) * p.r, Math.sin(a) * p.r, p.r * 0.32, a + Math.PI);
+    }
+    ctx.restore();
+
+    // cieniowanie (efekt 3D)
+    const g = ctx.createRadialGradient(-p.r * 0.35, -p.r * 0.35, p.r * 0.1, 0, 0, p.r);
+    g.addColorStop(0, 'rgba(255,255,255,.35)');
+    g.addColorStop(1, 'rgba(0,0,0,.45)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  let ostatni = performance.now();
+
+  function petla(teraz) {
+    // taka sama prędkość na monitorach 60 Hz i 144 Hz
+    const dt = Math.min((teraz - ostatni) / 16.67, 3);
+    ostatni = teraz;
+    ctx.clearRect(0, 0, W, H);
+
+    for (let i = pilki.length - 1; i >= 0; i--) {
+      const p = pilki[i];
+
+      p.vy += GRAWITACJA * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.kat += p.vx / p.r * dt;
+
+      // odbicie od myszki
+      const dx = p.x - mysz.x;
+      const dy = p.y - mysz.y;
+      const odl = Math.hypot(dx, dy);
+      if (odl < p.r + 8) {
+        const nx = odl ? dx / odl : 0;
+        const ny = odl ? dy / odl : -1;
+        p.vx = nx * SILA_ODBICIA;
+        p.vy = ny * SILA_ODBICIA - 3;
+        p.x = mysz.x + nx * (p.r + 9);
+        p.y = mysz.y + ny * (p.r + 9);
+        p.odbicia = 0;
+      }
+
+      // ściany
+      if (p.x < p.r)     { p.x = p.r;     p.vx = Math.abs(p.vx) * 0.85; }
+      if (p.x > W - p.r) { p.x = W - p.r; p.vx = -Math.abs(p.vx) * 0.85; }
+
+      // murawa: dwa odbicia i piłka znika na dole
+      const ziemia = H - p.r - H * 0.04;
+      if (p.y > ziemia && p.vy > 0 && p.odbicia < 2) {
+        p.y = ziemia;
+        p.vy *= -0.6;
+        p.odbicia++;
+      }
+
+      if (p.y > H + p.r) { pilki.splice(i, 1); continue; }
+      rysuj(p);
+    }
+    requestAnimationFrame(petla);
+  }
+  requestAnimationFrame(petla);
+
+  // ===== GWIAZDKI NA NIEBIE =====
+  for (let i = 0; i < 45; i++) {
+    const g = document.createElement('div');
+    g.className = 'gwiazda';
+    g.style.left = Math.random() * 100 + 'vw';
+    g.style.top = Math.random() * 60 + 'vh';
+    g.style.animationDelay = -Math.random() * 2.5 + 's';
+    document.body.prepend(g);
+  }
+
+  // ===== TRYBUNY I KIBICE =====
+  const tr = document.getElementById('trybuny');
+  const t = tr.getContext('2d');
+  const boisko = document.querySelector('.boisko');
+  const KOSZULKI = ['#ff3b3b', '#2f8cff', '#ffd23f', '#ffffff', '#b14dff', '#ff8a1f', '#22d3a6'];
+  const SKORA = ['#ffdbac', '#f1c27d', '#c68642', '#8d5524'];
+  const losuj = tab => tab[Math.floor(Math.random() * tab.length)];
+  const RZEDY = 5;
+  let kibice = [], TW, TH;
+
+  function budujTrybuny() {
+    const dpr = window.devicePixelRatio || 1;
+    TW = window.innerWidth;
+    TH = Math.max(110, Math.min(230, window.innerHeight * 0.24));
+    tr.width = TW * dpr;
+    tr.height = TH * dpr;
+    tr.style.width = TW + 'px';
+    tr.style.height = TH + 'px';
+    // trybuny stoją dokładnie na końcu boiska
+    tr.style.top = (boisko.getBoundingClientRect().top - TH + 2) + 'px';
+    t.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    kibice = [];
+    const h = (TH - 22) / RZEDY;
+    for (let rz = 0; rz < RZEDY; rz++) {
+      for (let x = (rz % 2) * 8 + 6; x < TW; x += 17) {
+        kibice.push({
+          x: x + Math.random() * 4,
+          y: 22 + h * (rz + 1) - 3,
+          rz: rz,
+          s: Math.min(1.15, h / 30) * (0.85 + rz * 0.05),
+          koszulka: losuj(KOSZULKI),
+          skora: losuj(SKORA),
+          faza: Math.random() * Math.PI * 2,
+          tempo: 0.004 + Math.random() * 0.005
+        });
+      }
+    }
+  }
+  window.addEventListener('resize', budujTrybuny);
+  budujTrybuny();
+
+  function rysujTrybuny(teraz) {
+    t.clearRect(0, 0, TW, TH);
+    const h = (TH - 22) / RZEDY;
+
+    // dach z lampkami
+    t.fillStyle = '#0b1026';
+    t.fillRect(0, 8, TW, 14);
+    for (let x = 20; x < TW; x += 45) {
+      t.fillStyle = 'rgba(255,250,210,.3)';
+      t.beginPath(); t.arc(x, 15, 7, 0, Math.PI * 2); t.fill();
+      t.fillStyle = '#fffbe0';
+      t.beginPath(); t.arc(x, 15, 3, 0, Math.PI * 2); t.fill();
+    }
+
+    let nr = 0;
+    for (let rz = 0; rz < RZEDY; rz++) {
+      // schodek trybuny
+      t.fillStyle = rz % 2 ? '#1c2550' : '#232e61';
+      t.fillRect(0, 22 + h * rz, TW, h);
+
+      while (nr < kibice.length && kibice[nr].rz === rz) {
+        const k = kibice[nr++];
+        const skok = Math.max(0, Math.sin(teraz * k.tempo + k.faza));
+        const s = k.s;
+        const y = k.y - skok * 7 * s;
+
+        // tułów
+        t.fillStyle = k.koszulka;
+        t.fillRect(k.x - 5 * s, y - 12 * s, 10 * s, 12 * s);
+
+        // ręce (w górze podczas skoku)
+        const reka = skok > 0.3 ? -20 : -3;
+        t.strokeStyle = k.skora;
+        t.lineWidth = 2.5 * s;
+        t.beginPath();
+        t.moveTo(k.x - 5 * s, y - 10 * s);
+        t.lineTo(k.x - 9 * s, y + reka * s);
+        t.moveTo(k.x + 5 * s, y - 10 * s);
+        t.lineTo(k.x + 9 * s, y + reka * s);
+        t.stroke();
+
+        // głowa
+        t.fillStyle = k.skora;
+        t.beginPath();
+        t.arc(k.x, y - 16 * s, 4.5 * s, 0, Math.PI * 2);
+        t.fill();
+      }
+
+      // barierka rzędu
+      t.fillStyle = 'rgba(255,255,255,.18)';
+      t.fillRect(0, 22 + h * (rz + 1) - 3, TW, 3);
+    }
+    requestAnimationFrame(rysujTrybuny);
+  }
+  requestAnimationFrame(rysujTrybuny);
+</script>
+</body>
+</html>
