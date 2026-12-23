@@ -292,6 +292,219 @@
   }
   .country.selected { color: #2b1d00; background: #ffd400; border-color: #fff3a6; }
 
+  /* ===== EURO CREATOR ===== */
+  body.league-page #euro,
+  body.league-page #settings,
+  body.league-page #hosts { background: transparent; padding-bottom: 80px; }
+  .panel {
+    width: min(560px, 100%);
+    margin: 0 auto;
+    padding: 28px 22px;
+    background: rgba(0,0,0,.45);
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 24px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.5);
+  }
+  .panel img { display: block; margin: 0 auto 8px; }
+  .panel .name { font-size: 3rem; letter-spacing: 3px; }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 6px;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    border-bottom: 1px solid rgba(255,255,255,.2);
+  }
+  .row:last-child { border-bottom: 0; }
+  #teams, .open-hosts {
+    font-family: inherit;
+    font-size: 1.6rem;
+    color: #fff;
+    background: #232e61;
+    border: 2px solid #fff;
+    border-radius: 10px;
+    padding: 6px 18px;
+    cursor: pointer;
+  }
+  #chosen { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; width: 100%; }
+  #chosen:empty { display: none; }
+  #chosen canvas { display: block; margin: 0 auto 4px; width: 72px; height: 48px; border-radius: 6px; }
+  #chosen div { font-size: 1.3rem; }
+  .main-button {
+    display: block;
+    margin: 24px auto 0;
+    padding: 10px 46px;
+    font-size: 2.2rem;
+    color: #2b1d00;
+    background: linear-gradient(#ffe94d, #ffc400);
+    border: 3px solid #fff3a6;
+    border-radius: 14px;
+    box-shadow: 0 6px 0 #a87400;
+  }
+  .main-button:disabled { opacity: .4; cursor: not-allowed; scale: 1; }
+  .host-bar { position: sticky; bottom: 0; padding: 4px 0 14px; }
+  .host-info { font-size: 1.6rem; margin-bottom: 18px; letter-spacing: 2px; }
+
+  /* ===== TEAMS, GROUPS, TABLES ===== */
+  body.league-page #squad, body.league-page #mode, body.league-page #manual,
+  body.league-page #draw, body.league-page #loading,
+  body.league-page #tables, body.league-page #matches { background: transparent; padding-bottom: 80px; }
+  .main-button[hidden] { display: none; }
+  .pickers { gap: 12px; }
+  .pickers .country { width: 140px; padding: 14px 8px 10px; font-size: 1.4rem; }
+  .pickers .flag { width: 72px; height: 48px; margin-bottom: 8px; }
+  .pickers .country:disabled { cursor: default; scale: 1; }
+  .pickers .country.host { color: #2b1d00; background: #8fd8ff; border-color: #fff; }
+  .group-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 8px; }
+  .group-box {
+    flex: 1 1 250px;
+    max-width: 400px;
+    padding: 14px;
+    background: rgba(0,0,0,.45);
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 18px;
+    letter-spacing: 1px;
+  }
+  .group-box h3 { font-weight: 400; font-size: 1.8rem; color: #ffe259; margin-bottom: 8px; }
+  .team-line { display: flex; align-items: center; gap: 8px; text-align: left; }
+  .team-line canvas { flex: none; width: 30px; height: 20px; border-radius: 3px; }
+  .group-box > .team-line { padding: 5px 0; font-size: 1.3rem; }
+  .group-box table { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
+  .group-box th { font-weight: 400; opacity: .7; padding: 4px 2px; }
+  .group-box td { padding: 6px 2px; border-top: 1px solid rgba(255,255,255,.18); }
+  #tables .content { width: min(1100px, 100%); }
+  #tables .group-box { flex-basis: 320px; }
+  .progress {
+    width: min(520px, 100%);
+    height: 30px;
+    margin: 0 auto 14px;
+    overflow: hidden;
+    border: 3px solid #fff;
+    border-radius: 16px;
+    background: rgba(0,0,0,.5);
+  }
+  #bar { width: 0; height: 100%; background: linear-gradient(90deg, #ffa751, #ffe259); }
+  #percent { font-size: 2rem; }
+
+  /* ===== TOP BUTTONS AND DIALOG ===== */
+  .corner {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    z-index: 6;
+    min-width: 46px;
+    height: 46px;
+    padding: 0 14px;
+    font-size: 1.3rem;
+    color: #fff;
+    background: rgba(0,0,0,.6);
+    border: 2px solid #fff;
+    border-radius: 12px;
+  }
+  .corner[hidden], #dialog[hidden] { display: none; }
+  #quit { left: 12px; background: #b3261e; }
+  #discard { left: 12px; }
+  #reset { right: 12px; }
+  body.league-page .screen { padding-top: 70px; }
+  #dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    padding: 20px;
+    background: rgba(0,0,0,.7);
+    color: #fff;
+    text-align: center;
+  }
+  #dialog .panel { margin: auto; background: #0b1026; width: min(420px, 100%); }
+  #dialog button { display: block; width: 100%; margin: 14px 0 0; }
+  #dialog .danger { color: #fff; background: #b3261e; border-color: #ff8a80; box-shadow: 0 6px 0 #6d140f; }
+
+  /* ===== LOADING ===== */
+  .loader { position: relative; width: 150px; height: 150px; margin: 0 auto 30px; }
+  .loader::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(transparent 10%, #ffe259, #ffa751, transparent 90%);
+    -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 82%);
+    mask: radial-gradient(closest-side, transparent 80%, #000 82%);
+    animation: spin 1.2s linear infinite;
+  }
+  .loader span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 5rem; animation: jump .7s ease-in-out infinite alternate; }
+  @keyframes jump { from { transform: translateY(12px) rotate(-20deg); } to { transform: translateY(-14px) rotate(20deg); } }
+  .track { position: relative; width: min(520px, 100%); margin: 0 auto; }
+  .track .progress { width: 100%; box-shadow: 0 0 25px rgba(255,200,60,.6); }
+  #runner { position: absolute; top: -4px; left: 0; translate: -50% 0; font-size: 2rem; line-height: 38px; }
+  #status { font-size: 1.5rem; letter-spacing: 2px; min-height: 2em; opacity: .85; }
+
+  /* ===== MATCHES AND QUALIFICATION ===== */
+  .match {
+    margin-bottom: 12px;
+    padding: 12px 8px;
+    background: rgba(0,0,0,.45);
+    border: 2px solid rgba(255,255,255,.3);
+    border-radius: 16px;
+  }
+  .match-label { font-size: 1rem; color: #ffe259; letter-spacing: 2px; margin-bottom: 6px; }
+  .match-line { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 8px; }
+  .match-line .team-line { font-size: 1.25rem; min-width: 0; }
+  .match-line .team-line.home { flex-direction: row-reverse; text-align: right; }
+  .score { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .score button, .sim { font-family: inherit; color: #fff; background: #232e61; border: 1px solid #fff; border-radius: 8px; }
+  .score button { width: 46px; height: 28px; }
+  .score input {
+    width: 46px;
+    height: 44px;
+    font-family: inherit;
+    font-size: 1.8rem;
+    text-align: center;
+    color: #111;
+    background: #fff;
+    border: 0;
+    border-radius: 8px;
+  }
+  .sim { margin-top: 10px; padding: 6px 18px; font-size: 1.1rem; }
+  .match.missing { border-color: #ff5b4d; }
+  #warning { min-height: 1.6em; margin-top: 8px; font-size: 1.4rem; color: #ff8a80; letter-spacing: 1px; }
+  .group-box tr.through td { background: rgba(30,200,90,.45); }
+  .group-box tr.third td { background: rgba(140,220,90,.25); }
+  .legend { margin: 14px 0; font-size: 1.2rem; letter-spacing: 1px; }
+  .legend i { display: inline-block; width: 16px; height: 16px; margin: 0 6px 0 14px; border-radius: 4px; vertical-align: -2px; }
+
+  /* ===== BRACKET AND SUMMARY ===== */
+  body.league-page #bracket, body.league-page #summary { background: transparent; padding-bottom: 80px; }
+  #bracket .content, #summary .content { width: min(1200px, 100%); }
+  .position { min-width: 30px; font-weight: 400; color: #ffe259; }
+  .pens[hidden] { display: none; }
+  .pens { margin-top: 10px; }
+  .pen-line { display: flex; justify-content: center; align-items: center; gap: 8px; }
+  .tree { display: flex; gap: 16px; overflow-x: auto; padding: 4px 4px 16px; }
+  .stage { flex: 1 0 205px; display: flex; flex-direction: column; }
+  .stage:first-child { margin-left: auto; }
+  .stage:last-child { margin-right: auto; }
+  .stage { max-width: 280px; }
+  .stage h3 { font-weight: 400; font-size: 1.5rem; color: #ffe259; margin-bottom: 8px; }
+  .ties { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 12px; }
+  .tie { background: rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.35); border-radius: 14px; overflow: hidden; }
+  .tie-team { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; font-size: 1.15rem; }
+  .tie-team + .tie-team { border-top: 1px solid rgba(255,255,255,.2); }
+  .tie-team b { font-weight: 400; white-space: nowrap; }
+  .tie-team.won { background: rgba(30,200,90,.45); }
+  .tie-team.out { opacity: .55; }
+  .champion { padding: 18px; font-size: 1.6rem; border-color: #ffe259; box-shadow: 0 0 30px rgba(255,200,50,.7); }
+  .champion .team-line, #summary .team-line { justify-content: center; }
+  .champion .big { font-size: 4rem; animation: float 3s ease-in-out infinite; }
+  #summary .group-box { flex-basis: 260px; font-size: 1.4rem; }
+  #summary .team-line { padding: 4px 0; }
+  .number { font-size: 2.8rem; color: #ffe259; }
+  #finish[hidden], #to-bracket[hidden], #ko-schedule[hidden], #schedule[hidden] { display: none; }
+  .confetti { position: fixed; top: -20px; z-index: 9; width: 9px; height: 15px; pointer-events: none; animation: fall linear both; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(900deg); } }
+
   #sound {
     position: fixed;
     left: 12px;
@@ -469,6 +682,175 @@
     </div>
   </div>
 
+  <!-- ===== EURO: FIRST PANEL ===== -->
+  <div class="screen" id="euro">
+    <div class="content">
+      <div class="panel">
+        <img id="euro-logo" width="120" height="120" alt="">
+        <div class="name">Euro</div>
+        <div>🌟 Best of Europe ⚽</div>
+      </div>
+      <button class="main-button" data-go="settings">Create Euro</button>
+      <button class="back" data-go="tournament">⬅️ Back</button>
+    </div>
+  </div>
+
+  <!-- ===== EURO: SETTINGS ===== -->
+  <div class="screen" id="settings">
+    <div class="content">
+      <h2>🏆 Euro 🏆</h2>
+      <div class="panel">
+        <div class="row">
+          <label for="teams">Number of teams:</label>
+          <select id="teams">
+            <option value="8">8</option>
+            <option value="16">16</option>
+            <option value="24">24</option>
+          </select>
+        </div>
+        <div class="row">
+          <span>Groups:</span>
+          <span id="groups">2</span>
+        </div>
+        <div class="row">
+          <span>Host:</span>
+          <button type="button" class="open-hosts" data-go="hosts">Choose hosts</button>
+          <div id="chosen"></div>
+        </div>
+      </div>
+      <button type="button" class="main-button" id="open-squad" hidden>Choose teams</button>
+      <button class="back" data-go="euro">⬅️ Back</button>
+    </div>
+  </div>
+
+  <!-- ===== EURO: HOSTS ===== -->
+  <div class="screen" id="hosts">
+    <div class="content">
+      <h2>🌍 Choose hosts 🌍</h2>
+      <div class="host-info"><span>Selected:</span> <span id="host-count">0 / 1</span></div>
+      <div class="countries" id="host-list"></div>
+      <div class="host-bar">
+        <button type="button" class="main-button" id="add-hosts" disabled>ADD</button>
+      </div>
+      <button class="back" data-go="settings">⬅️ Back</button>
+    </div>
+  </div>
+
+  <!-- ===== TEAMS ===== -->
+  <div class="screen" id="squad">
+    <div class="content">
+      <h2 id="squad-title"></h2>
+      <div class="host-info" id="squad-count"></div>
+      <div class="countries pickers" id="squad-list"></div>
+      <div class="host-bar"><button type="button" class="main-button" id="squad-done">Finish</button></div>
+      <button class="back" data-go="settings">⬅️ Back</button>
+    </div>
+  </div>
+
+  <!-- ===== HOW TO MAKE GROUPS ===== -->
+  <div class="screen" id="mode">
+    <div class="content">
+      <h2>Make the groups</h2>
+      <button type="button" class="main-button" id="manual-start">Manual groups</button>
+      <button type="button" class="main-button" id="auto-start">Automatic draw</button>
+      <button class="back" data-go="squad">⬅️ Back</button>
+    </div>
+  </div>
+
+  <!-- ===== MANUAL GROUPS ===== -->
+  <div class="screen" id="manual">
+    <div class="content">
+      <h2 id="manual-title"></h2>
+      <div class="host-info" id="manual-count"></div>
+      <div class="countries pickers" id="manual-list"></div>
+      <div class="host-bar"><button type="button" class="main-button" id="manual-next"></button></div>
+      <button type="button" class="back" id="manual-back">⬅️ Back</button>
+    </div>
+  </div>
+
+  <!-- ===== DRAW FROM POTS ===== -->
+  <div class="screen" id="draw">
+    <div class="content">
+      <h2 id="draw-title"></h2>
+      <div class="group-grid" id="pots"></div>
+      <button type="button" class="main-button" id="draw-button"></button>
+      <div class="group-grid" id="drawn" style="margin-top:24px"></div>
+      <button type="button" class="main-button" id="draw-done" hidden>Finish</button>
+      <button class="back" data-go="mode">⬅️ Back</button>
+    </div>
+  </div>
+
+  <!-- ===== LOADING ===== -->
+  <div class="screen" id="loading">
+    <div class="content">
+      <h2 id="loading-title"></h2>
+      <div class="loader"><span>⚽</span></div>
+      <div class="track">
+        <div class="progress"><div id="bar"></div></div>
+        <div id="runner">⚽</div>
+      </div>
+      <div id="percent">0%</div>
+      <div id="status"></div>
+    </div>
+  </div>
+
+  <!-- ===== GROUP TABLES ===== -->
+  <div class="screen" id="tables">
+    <div class="content">
+      <h2>🏆 Euro 🏆</h2>
+      <div class="group-grid" id="group-tables"></div>
+      <div class="group-grid" id="thirds"></div>
+      <div class="legend" id="legend"></div>
+      <button type="button" class="main-button" id="schedule">Schedule</button>
+      <button type="button" class="main-button" id="to-bracket" hidden>Next</button>
+    </div>
+  </div>
+
+  <!-- ===== MATCHES OF ONE ROUND ===== -->
+  <div class="screen" id="matches">
+    <div class="content">
+      <h2 id="round-title"></h2>
+      <button type="button" class="back" id="sim-all" style="margin:0 0 18px">Simulate all</button>
+      <div id="match-list"></div>
+      <div id="warning" role="alert"></div>
+      <button type="button" class="main-button" id="save">Save</button>
+    </div>
+  </div>
+
+  <!-- ===== BRACKET ===== -->
+  <div class="screen" id="bracket">
+    <div class="content">
+      <h2>🏆 Bracket 🏆</h2>
+      <div class="tree" id="tree"></div>
+      <button type="button" class="main-button" id="ko-schedule">Schedule</button>
+      <button type="button" class="main-button" id="finish" hidden>Finish</button>
+      <button type="button" class="back" id="to-groups">⬅️ Back to groups</button>
+    </div>
+  </div>
+
+  <!-- ===== SUMMARY ===== -->
+  <div class="screen" id="summary">
+    <div class="content">
+      <h2>✨ Tournament summary ✨</h2>
+      <div class="group-grid" id="summary-cards"></div>
+      <button type="button" class="back" id="see-groups">Groups</button>
+      <button type="button" class="back" id="see-bracket">Bracket</button>
+      <button type="button" class="main-button" id="lobby">Back to lobby</button>
+    </div>
+  </div>
+
+  <button type="button" class="corner" id="quit" hidden aria-label="Exit">✖</button>
+  <button type="button" class="corner" id="discard" hidden>⬅️ Back without saving</button>
+  <button type="button" class="corner" id="reset" hidden>↺ Reset</button>
+  <div id="dialog" hidden>
+    <div class="panel">
+      <div class="host-info">What do you want to do?</div>
+      <button type="button" class="main-button" id="dialog-exit">Exit</button>
+      <button type="button" class="main-button danger" id="dialog-delete">Delete tournament</button>
+      <button type="button" class="back" id="dialog-back">⬅️ Back</button>
+    </div>
+  </div>
+
   <button id="sound" aria-label="Sound on or off">🔊</button>
   <div class="team">KsaBaXTEAM</div>
 
@@ -511,9 +893,21 @@
   };
   function drawFlag(flagCanvas, name) {
     const g = flagCanvas.getContext('2d');
-    FLAGS[name].forEach(([x, y, w, h, color]) => {
-      g.fillStyle = color;
-      g.fillRect(x, y, w, h);
+    FLAGS[name].forEach(shape => {
+      if (Array.isArray(shape)) {          // rectangle
+        const [x, y, w, h, color] = shape;
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+        return;
+      }
+      g.fillStyle = shape.c;
+      g.beginPath();
+      if (shape.o) {                       // circle
+        g.arc(shape.o[0], shape.o[1], shape.o[2], 0, Math.PI * 2);
+      } else {                             // polygon: x, y, x, y...
+        for (let i = 0; i < shape.p.length; i += 2) g.lineTo(shape.p[i], shape.p[i + 1]);
+      }
+      g.fill();
     });
   }
 
@@ -551,6 +945,724 @@
       document.querySelectorAll('.cup').forEach(c => c.classList.toggle('selected', c === cup));
     });
   });
+
+  // ===== EURO CREATOR =====
+  const h3 = (a, b, c) => [[0,0,96,22,a], [0,22,96,21,b], [0,43,96,21,c]];   // horizontal stripes
+  const v3 = (a, b, c) => [[0,0,32,64,a], [32,0,32,64,b], [64,0,32,64,c]];   // vertical stripes
+  const nordic = (bg, outer, inner) => [[0,0,96,64,bg], [26,0,18,64,outer], [0,23,96,18,outer],
+                                        ...(inner ? [[30,0,10,64,inner], [0,27,96,10,inner]] : [])];
+  const star = (x, y, r, c) => ({ c: c, p: Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? r * 0.4 : r;
+    return [x + Math.cos(a) * d, y + Math.sin(a) * d];
+  }).flat() });
+  // small coat of arms (simplified)
+  const shield = (x, y, c) => [{ c: '#fff', p: [x-11,y-13, x+11,y-13, x+11,y+4, x,y+14, x-11,y+4] },
+                               { c: c,      p: [x-8,y-10, x+8,y-10, x+8,y+3, x,y+10, x-8,y+3] }];
+
+  Object.assign(FLAGS, {
+    portugal:    [[0,0,38,64,'#006600'], [38,0,58,64,'#ff0000'], { c: '#ffcc00', o: [38,32,14] }, ...shield(38, 32, '#d50000')],
+    belgium:     v3('#000000', '#fdda24', '#ef3340'),
+    netherlands: h3('#ae1c28', '#ffffff', '#21468b'),
+    switzerland: [[0,0,96,64,'#da291c'], [41,12,14,40,'#ffffff'], [28,25,40,14,'#ffffff']],
+    italy:       v3('#009246', '#ffffff', '#ce2b37'),
+    croatia:     [...h3('#ff0000', '#ffffff', '#171796'),
+                  ...[0,1,2,3,4].flatMap(r => [0,1,2,3,4].map(c => [33+c*6, 17+r*6, 6, 6, (r+c)%2 ? '#ffffff' : '#ff0000']))],
+    norway:      nordic('#ba0c2f', '#ffffff', '#00205b'),
+    denmark:     nordic('#c8102e', '#ffffff'),
+    austria:     h3('#ed2939', '#ffffff', '#ed2939'),
+    turkey:      [[0,0,96,64,'#e30a17'], { c: '#ffffff', o: [35,32,16] }, { c: '#e30a17', o: [39,32,13] }, star(56, 32, 9, '#ffffff')],
+    sweden:      nordic('#006aa7', '#fecc00'),
+    russia:      h3('#ffffff', '#0039a6', '#d52b1e'),
+    ukraine:     [[0,0,96,32,'#0057b7'], [0,32,96,32,'#ffd700']],
+    hungary:     h3('#cd2a3e', '#ffffff', '#436f4d'),
+    greece:      [[0,0,96,64,'#0d5eaf'], ...[1,3,5,7].map(i => [0, i*64/9, 96, 64/9, '#ffffff']),
+                  [0,0,36,36,'#0d5eaf'], [14,0,8,36,'#ffffff'], [0,14,36,8,'#ffffff']],
+    wales:       [[0,0,96,32,'#ffffff'], [0,32,96,32,'#00ab39'],
+                  // simplified red dragon
+                  { c: '#d30731', p: [20,40, 30,32, 40,30, 38,12, 48,24, 56,14, 58,30, 66,26, 70,16, 80,20, 74,24, 72,34,
+                                      64,40, 68,52, 60,52, 56,42, 46,42, 44,52, 36,52, 38,42, 28,40] }],
+    scotland:    [[0,0,96,64,'#005eb8'], { c: '#fff', p: [0,0, 10,0, 96,57, 96,64, 86,64, 0,7] },
+                  { c: '#fff', p: [86,0, 96,0, 96,7, 10,64, 0,64, 0,57] }],
+    serbia:      [...h3('#c6363c', '#0c4076', '#ffffff'), ...shield(32, 30, '#c6363c')],
+    slovakia:    [...h3('#ffffff', '#0b4ea2', '#ee1c25'), ...shield(32, 32, '#ee1c25'), [30,23,4,18,'#fff'], [25,27,14,4,'#fff']],
+    slovenia:    [...h3('#ffffff', '#005ce6', '#ed1c24'), ...shield(28, 22, '#005ce6')],
+    czechia:     [[0,0,96,32,'#ffffff'], [0,32,96,32,'#d7141a'], { c: '#11457e', p: [0,0, 48,32, 0,64] }],
+    ireland:     v3('#169b62', '#ffffff', '#ff883e'),
+    bosnia:      [[0,0,96,64,'#002395'], { c: '#fecb00', p: [26,0, 74,0, 74,64] },
+                  ...[0,1,2,3,4,5,6].map(i => star(19 + i*8, 3 + i*10.5, 5, '#ffffff'))],
+    romania:     v3('#002b7f', '#fcd116', '#ce1126'),
+    // Northern Ireland: the flag used by the football team
+    nireland:    [[0,0,96,64,'#ffffff'], [42,0,12,64,'#cc0000'], [0,26,96,12,'#cc0000'],
+                  star(48, 32, 17, '#ffffff'), { c: '#cc0000', o: [48,32,6] }]
+  });
+
+  const HOSTS = [
+    ['spain', 'Spain'], ['france', 'France'], ['england', 'England'], ['portugal', 'Portugal'],
+    ['belgium', 'Belgium'], ['netherlands', 'Netherlands'], ['germany', 'Germany'], ['switzerland', 'Switzerland'],
+    ['italy', 'Italy'], ['croatia', 'Croatia'], ['norway', 'Norway'], ['denmark', 'Denmark'],
+    ['austria', 'Austria'], ['turkey', 'Turkey'], ['sweden', 'Sweden'], ['russia', 'Russia'],
+    ['ukraine', 'Ukraine'], ['hungary', 'Hungary'], ['poland', 'Poland'], ['greece', 'Greece'],
+    ['wales', 'Wales'], ['scotland', 'Scotland'], ['serbia', 'Serbia'], ['slovakia', 'Slovakia'],
+    ['slovenia', 'Slovenia'], ['czechia', 'Czechia'], ['ireland', 'Ireland'], ['bosnia', 'Bosnia and Herzegovina'],
+    ['romania', 'Romania'], ['nireland', 'Northern Ireland']
+  ];
+
+  const teamsSelect = document.getElementById('teams');
+  const hostList = document.getElementById('host-list');
+  const addButton = document.getElementById('add-hosts');
+  let picked = [];   // selected on the hosts screen
+  let hosts = [];    // confirmed with ADD
+
+  const maxHosts = () => teamsSelect.value === '24' ? 2 : 1;
+
+  function refreshHosts() {
+    hostList.querySelectorAll('.country').forEach(b => {
+      const on = picked.includes(b.dataset.flag);
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    document.getElementById('host-count').textContent = picked.length + ' / ' + maxHosts();
+    addButton.disabled = picked.length === 0;
+  }
+
+  HOSTS.forEach(([flag, name]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'country';
+    button.dataset.flag = flag;
+    button.innerHTML = '<canvas class="flag" width="96" height="64"></canvas><span>' + name + '</span>';
+    drawFlag(button.querySelector('canvas'), flag);
+    button.addEventListener('click', () => {
+      if (picked.includes(flag)) picked = picked.filter(f => f !== flag);
+      else if (maxHosts() === 1) picked = [flag];
+      else if (picked.length < 2) picked.push(flag);
+      else picked = [picked[1], flag];   // third click replaces the oldest one
+      refreshHosts();
+    });
+    hostList.appendChild(button);
+  });
+
+  // shows the confirmed hosts (copies the button, so the name is in the current language)
+  function showChosen() {
+    document.getElementById('chosen').replaceChildren(...hosts.map(flag => {
+      const item = document.createElement('div');
+      const flagCanvas = document.createElement('canvas');
+      flagCanvas.width = 96;
+      flagCanvas.height = 64;
+      drawFlag(flagCanvas, flag);
+      item.append(flagCanvas, hostList.querySelector('[data-flag="' + flag + '"] span').textContent);
+      return item;
+    }));
+  }
+
+  teamsSelect.addEventListener('change', () => {
+    document.getElementById('groups').textContent = teamsSelect.value / 4;
+    hosts = hosts.slice(0, maxHosts());
+    showChosen();
+    squadChanged();
+  });
+
+  addButton.addEventListener('click', () => {
+    hosts = [...picked];
+    squadChanged();
+    showChosen();
+    showScreen('settings');
+  });
+
+  function goTo(name) {
+    if (name === 'hosts') { picked = [...hosts]; refreshHosts(); }
+    if (name === 'settings') showChosen();
+    showScreen(name);
+    document.getElementById(name).scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-go]').forEach(button => {
+    button.addEventListener('click', () => goTo(button.dataset.go));
+  });
+  document.querySelector('.euro').addEventListener('click', () => {
+    if (fixtures) { renderTables(); goTo('tables'); } else goTo('euro');
+  });
+  document.getElementById('euro-logo').src = document.querySelector('.euro img').src;
+  document.getElementById('groups').textContent = teamsSelect.value / 4;
+
+  // ===== TEAMS AND GROUPS =====
+  // HOSTS is also the ranking: the first country is the strongest
+  const RANKING = HOSTS.map(h => h[0]);
+  const byRank = list => [...list].sort((a, b) => RANKING.indexOf(a) - RANKING.indexOf(b));
+  const t = english => (WORDS[document.documentElement.lang] || {})[english] || english;
+  const el = (tag, className, ...children) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...children);
+    return node;
+  };
+  const nameOf = flag => hostList.querySelector('[data-flag="' + flag + '"] span').textContent;
+  function miniFlag(flag) {
+    const c = document.createElement('canvas');
+    c.width = 96;
+    c.height = 64;
+    drawFlag(c, flag);
+    return c;
+  }
+  const teamLine = flag => el('div', 'team-line', miniFlag(flag), nameOf(flag));
+  const groupName = i => t('Group') + ' ' + 'ABCDEF'[i];
+  const groupCount = () => teamsSelect.value / 4;
+
+  let squad = [];    // teams without the hosts
+  let groups = [];   // finished or half-made groups
+  let step = 0;      // group being filled by hand
+  let drawn = false;
+
+  const allTeams = () => [...hosts, ...squad];
+
+  function teamButton(flag, selected, isHost, onClick) {
+    const button = el('button', 'country' + (isHost ? ' host' : selected ? ' selected' : ''));
+    button.type = 'button';
+    const big = miniFlag(flag);
+    big.className = 'flag';
+    button.append(big, nameOf(flag) + (isHost ? ' 🏠' : ''));
+    button.setAttribute('aria-pressed', selected || isHost);
+    if (onClick) button.addEventListener('click', onClick);
+    else button.disabled = true;
+    return button;
+  }
+
+  // called after teams or hosts change: old groups are no longer valid
+  function squadChanged() {
+    squad = squad.filter(f => !hosts.includes(f)).slice(0, teamsSelect.value - hosts.length);
+    groups = [];
+    step = 0;
+    drawn = false;
+    document.getElementById('open-squad').hidden = hosts.length === 0;
+  }
+
+  function renderSquad() {
+    const total = Number(teamsSelect.value);
+    const full = allTeams().length === total;
+    document.getElementById('squad-title').textContent = t('Choose teams');
+    document.getElementById('squad-count').textContent = t('Selected:') + ' ' + allTeams().length + ' / ' + total;
+    document.getElementById('squad-list').replaceChildren(...RANKING.map(flag => {
+      const isHost = hosts.includes(flag);
+      return teamButton(flag, squad.includes(flag), isHost, isHost ? null : () => {
+        if (squad.includes(flag)) squad = squad.filter(f => f !== flag);
+        else if (allTeams().length < total) squad.push(flag);
+        else return;
+        groups = [];
+        step = 0;
+        drawn = false;
+        renderSquad();
+      });
+    }));
+    document.getElementById('squad-done').disabled = !full;
+  }
+
+  function renderManual() {
+    const current = groups[step] || (groups[step] = []);
+    const used = groups.slice(0, step).flat();
+    document.getElementById('manual-title').textContent = groupName(step);
+    document.getElementById('manual-count').textContent = t('Selected:') + ' ' + current.length + ' / 4';
+    document.getElementById('manual-list').replaceChildren(...byRank(allTeams()).filter(f => !used.includes(f)).map(flag =>
+      teamButton(flag, current.includes(flag), false, () => {
+        if (current.includes(flag)) current.splice(current.indexOf(flag), 1);
+        else if (current.length < 4) current.push(flag);
+        groups.length = step + 1;   // later groups must be chosen again
+        renderManual();
+      })));
+    const next = document.getElementById('manual-next');
+    next.textContent = t(step === groupCount() - 1 ? 'Finish' : 'Next');
+    next.disabled = current.length !== 4;
+  }
+
+  // pot 1: hosts + the best teams; pots 2-4: the rest by ranking
+  function makePots() {
+    const size = groupCount();
+    const rest = byRank(squad);
+    const sorted = [...byRank([...hosts, ...rest.slice(0, size - hosts.length)]), ...rest.slice(size - hosts.length)];
+    return [0, 1, 2, 3].map(p => sorted.slice(p * size, (p + 1) * size));
+  }
+  function shuffle(list) {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  const groupBox = (title, flags) => el('div', 'group-box', el('h3', '', title), ...flags.map(teamLine));
+
+  function renderDraw() {
+    document.getElementById('draw-title').textContent = t('Automatic draw');
+    document.getElementById('pots').replaceChildren(...makePots().map((pot, i) => groupBox(t('Pot') + ' ' + (i + 1), pot)));
+    document.getElementById('drawn').replaceChildren(...(drawn ? groups.map((g, i) => {
+      const box = groupBox(groupName(i), g);
+      box.querySelectorAll('.team-line').forEach((line, n) => line.prepend(el('b', 'position', 'ABCDEF'[i] + (n + 1))));
+      return box;
+    }) : []));
+    document.getElementById('draw-button').textContent = t(drawn ? 'Draw again' : 'Draw groups');
+    document.getElementById('draw-done').hidden = !drawn;
+  }
+
+  // ===== TOURNAMENT STATE =====
+  let fixtures = null;   // null = no tournament yet; [round][match]
+  let round = 0;         // number of saved rounds
+  let draft = [];        // scores typed in but not saved
+  let knockout = [];     // [stage][match]
+  let koRound = 0;       // number of saved knockout stages
+  let playing = 'group';
+
+  // Euro schedule by position in the group (1-2 3-4, 1-3 2-4, 4-1 2-3)
+  function makeFixtures() {
+    const order = [[[0,1],[2,3]], [[0,2],[1,3]], [[3,0],[1,2]]];
+    return order.map(pairs => groups.flatMap((team, g) =>
+      pairs.map(([x, y]) => ({ group: g, home: team[x], away: team[y], score: null }))));
+  }
+
+  // points, goals for and against, using only matches between the listed teams
+  function stats(list) {
+    const table = new Map(list.map(f => [f, { flag: f, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }]));
+    fixtures.flat().forEach(m => {
+      const h = table.get(m.home), a = table.get(m.away);
+      if (!m.score || !h || !a) return;
+      const [x, y] = m.score;
+      h.p++; a.p++;
+      h.gf += x; h.ga += y; a.gf += y; a.ga += x;
+      if (x > y) { h.w++; a.l++; h.pts += 3; }
+      else if (x < y) { a.w++; h.l++; a.pts += 3; }
+      else { h.d++; a.d++; h.pts++; a.pts++; }
+    });
+    return table;
+  }
+  const overall = (a, b) => (b.pts - a.pts) || ((b.gf - b.ga) - (a.gf - a.ga)) || (b.gf - a.gf) ||
+                            (b.w - a.w) || (RANKING.indexOf(a.flag) - RANKING.indexOf(b.flag));
+
+  // Euro order: points, then head-to-head between level teams, then goal difference and goals
+  function standings(group) {
+    const all = stats(group);
+    const rows = [...all.values()];
+    const mini = new Map();
+    rows.forEach(r => {
+      if (!mini.has(r.pts)) mini.set(r.pts, stats(rows.filter(o => o.pts === r.pts).map(o => o.flag)));
+    });
+    return rows.sort((a, b) => {
+      if (a.pts !== b.pts) return b.pts - a.pts;
+      const x = mini.get(a.pts).get(a.flag), y = mini.get(a.pts).get(b.flag);
+      return (y.pts - x.pts) || ((y.gf - y.ga) - (x.gf - x.ga)) || (y.gf - x.gf) || overall(a, b);
+    });
+  }
+
+  function renderTables() {
+    const head = ['#', t('Team'), t('P'), t('W'), t('D'), t('L'), t('Goals'), t('Pts')];
+    const ranked = groups.map(standings);
+    // 24 teams: top 2 + 4 best third places = 16. 16 teams: 8. 8 teams: 4.
+    const thirds = groupCount() === 6 ? ranked.map((r, i) => ({ ...r[2], group: i })).sort(overall) : [];
+    const bestThirds = thirds.slice(0, 4).map(r => r.flag);
+    const mark = (flag, place) => !round ? '' : place < 2 ? 'through' : bestThirds.includes(flag) ? 'third' : '';
+    const makeTable = (title, rows, place) => {
+      const table = el('table', '', el('tr', '', ...head.map(h => el('th', '', h))));
+      rows.forEach((r, n) => table.append(el('tr', mark(r.flag, place ?? n),
+        ...[n + 1, teamLine(r.flag), r.p, r.w, r.d, r.l, r.gf + ':' + r.ga, r.pts].map(v => el('td', '', v)))));
+      return el('div', 'group-box', el('h3', '', title), table);
+    };
+    document.getElementById('group-tables').replaceChildren(...ranked.map((rows, i) => makeTable(groupName(i), rows)));
+    document.getElementById('thirds').replaceChildren(...(thirds.length && round ? [makeTable(t('Third places'), thirds, 2)] : []));
+
+    const stage = { 2: 'semi-finals', 4: 'quarter-finals', 6: 'round of 16' }[groupCount()];
+    const legend = document.getElementById('legend');
+    const dot = color => { const i = el('i'); i.style.background = color; return i; };
+    legend.replaceChildren();
+    if (round) legend.append(dot('#1ec85a'), t(stage));
+    if (round && thirds.length) legend.append(dot('#8cdc5a'), t('best third places'));
+    if (round === 3) legend.append(el('div', '', t('Group stage finished!')));
+
+    const button = document.getElementById('schedule');
+    button.hidden = round === 3;
+    document.getElementById('to-bracket').hidden = round !== 3;
+    button.textContent = t('Schedule') + ' – ' + t('Matchday') + ' ' + (round + 1);
+  }
+
+  // ===== SIMULATION =====
+  const strength = flag => 1 - RANKING.indexOf(flag) / (RANKING.length - 1);   // 1 = best, 0 = weakest
+  function randomGoals(expected) {      // Poisson distribution
+    let goals = 0, product = Math.random();
+    while (product > Math.exp(-expected) && goals < 9) { product *= Math.random(); goals++; }
+    return goals;
+  }
+  function simulate(m) {
+    const boost = flag => hosts.includes(flag) ? 0.12 : 0;   // small host advantage
+    const diff = strength(m.home) + boost(m.home) - strength(m.away) - boost(m.away);
+    const play = () => [randomGoals(1.25 * Math.exp(0.7 * diff)), randomGoals(1.25 * Math.exp(-0.7 * diff))];
+    let score = play();
+    // very high results are rare: usually play such a match again
+    if ((Math.abs(score[0] - score[1]) > 3 || score[0] + score[1] > 6) && Math.random() < 0.8) score = play();
+    return score;
+  }
+  function shootout(m) {
+    const chance = [0.75 + 0.06 * (strength(m.home) - strength(m.away)), 0.75 + 0.06 * (strength(m.away) - strength(m.home))];
+    const goals = [0, 0], taken = [0, 0];
+    for (let kick = 0; ; kick++) {
+      const side = kick % 2;
+      taken[side]++;
+      if (Math.random() < chance[side]) goals[side]++;
+      if (kick < 10) {   // first five: stop when the other side cannot catch up
+        if (goals[0] > goals[1] + 5 - taken[1] || goals[1] > goals[0] + 5 - taken[0]) return goals;
+      } else if (side === 1 && goals[0] !== goals[1]) return goals;
+    }
+  }
+  const level = d => d[0] !== '' && d[1] !== '' && Number(d[0]) === Number(d[1]);
+  function simulateDraft(m) {
+    const score = simulate(m);
+    const pens = playing === 'ko' && score[0] === score[1] ? shootout(m) : ['', ''];
+    return [...score, ...pens].map(String);
+  }
+  const complete = d => d[0] !== '' && d[1] !== '' && (playing === 'group' || !level(d) || (d[2] !== '' && d[3] !== '' && Number(d[2]) !== Number(d[3])));
+
+  // ===== MATCH SCREEN =====
+  function scoreBox(i, side, label) {
+    const input = el('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.maxLength = 2;
+    input.value = draft[i][side];
+    input.setAttribute('aria-label', label);
+    const set = value => {
+      draft[i][side] = input.value = value;
+      const card = input.closest('.match');
+      card.classList.remove('missing');
+      const pens = card.querySelector('.pens');
+      if (pens) pens.hidden = !level(draft[i]);
+    };
+    input.addEventListener('input', () => set(input.value.replace(/[^0-9]/g, '')));
+    const arrow = (sign, change) => {
+      const b = el('button', '', sign);
+      b.type = 'button';
+      b.setAttribute('aria-label', label + ' ' + (change > 0 ? '+1' : '-1'));
+      b.addEventListener('click', () => set(String(input.value === '' ? 0 : Math.max(0, Math.min(99, Number(input.value) + change)))));
+      return b;
+    };
+    return el('div', 'score', arrow('▲', 1), input, arrow('▼', -1));
+  }
+
+  const currentMatches = () => playing === 'group' ? fixtures[round] : knockout[koRound];
+  const stageName = count => t({ 8: 'Round of 16', 4: 'Quarter-finals', 2: 'Semi-finals', 1: 'Final' }[count]);
+
+  function renderMatches() {
+    const matches = currentMatches();
+    document.getElementById('round-title').textContent = playing === 'group' ? t('Matchday') + ' ' + (round + 1) : stageName(matches.length);
+    document.getElementById('warning').textContent = '';
+    document.getElementById('match-list').replaceChildren(...matches.map((m, i) => {
+      const home = teamLine(m.home);
+      home.classList.add('home');
+      const sim = el('button', 'sim', '🎲⚽ ' + t('Simulate'));
+      sim.type = 'button';
+      sim.addEventListener('click', () => { draft[i] = simulateDraft(m); renderMatches(); });
+      const line = (a, b) => el('div', 'match-line', a, scoreBox(i, 0, nameOf(m.home)), el('span', '', ':'), scoreBox(i, 1, nameOf(m.away)), b);
+      const card = el('div', 'match', el('div', 'match-label', playing === 'group' ? groupName(m.group) : stageName(matches.length)),
+        line(home, teamLine(m.away)));
+      if (playing === 'ko') {
+        const pens = el('div', 'pens', el('div', 'match-label', t('Penalties')),
+          el('div', 'pen-line', scoreBox(i, 2, t('Penalties') + ' ' + nameOf(m.home)), el('span', '', ':'),
+                               scoreBox(i, 3, t('Penalties') + ' ' + nameOf(m.away))));
+        pens.hidden = !level(draft[i]);
+        card.append(pens);
+      }
+      card.append(sim);
+      return card;
+    }));
+  }
+
+  function openMatches(stage) {
+    playing = stage;
+    draft = currentMatches().map(() => ['', '', '', '']);
+    renderMatches(); goTo('matches');
+  }
+  function leaveMatches() {
+    if (playing === 'group') { renderTables(); goTo('tables'); }
+    else { renderBracket(); goTo('bracket'); }
+  }
+  document.getElementById('schedule').addEventListener('click', () => openMatches('group'));
+  document.getElementById('ko-schedule').addEventListener('click', () => openMatches('ko'));
+  document.getElementById('sim-all').addEventListener('click', () => {
+    draft = currentMatches().map((m, i) => complete(draft[i]) ? draft[i] : simulateDraft(m));
+    renderMatches();
+  });
+  document.getElementById('save').addEventListener('click', () => {
+    const boxes = document.querySelectorAll('#match-list .match');
+    let missing = 0, levelPens = false;
+    draft.forEach((d, i) => {
+      const bad = !complete(d);
+      boxes[i].classList.toggle('missing', bad);
+      if (bad) missing++;
+      if (playing === 'ko' && level(d) && d[2] !== '' && Number(d[2]) === Number(d[3])) levelPens = true;
+    });
+    if (missing) {
+      document.getElementById('warning').textContent = levelPens ? t('Penalties cannot end level!') : t('Fill in all the results! Missing:') + ' ' + missing;
+      return;
+    }
+    currentMatches().forEach((m, i) => {
+      m.score = [Number(draft[i][0]), Number(draft[i][1])];
+      m.pens = playing === 'ko' && level(draft[i]) ? [Number(draft[i][2]), Number(draft[i][3])] : null;
+    });
+    if (playing === 'group') round++;
+    else {
+      const played = knockout[koRound++];
+      if (played.length > 1) {   // winners of neighbouring matches meet next
+        const next = [];
+        for (let i = 0; i < played.length; i += 2) next.push({ home: winner(played[i]), away: winner(played[i + 1]), score: null });
+        knockout.push(next);
+      }
+    }
+    leaveMatches();
+  });
+  document.getElementById('discard').addEventListener('click', leaveMatches);
+
+  // ===== KNOCKOUT =====
+  const winner = m => {
+    const [a, b] = m.pens || m.score;
+    return a > b ? m.home : m.away;
+  };
+  const loser = m => winner(m) === m.home ? m.away : m.home;
+  const finished = () => knockout.length > 0 && koRound === knockout.length;
+
+  function firstKnockoutRound() {
+    const ranked = groups.map(standings);
+    const [A, B, C, D, E, F] = ranked.map(r => r.map(x => x.flag));
+    let pairs;
+    if (groups.length === 2) pairs = [[A[0], B[1]], [B[0], A[1]]];
+    else if (groups.length === 4) pairs = [[A[0], B[1]], [C[0], D[1]], [B[0], A[1]], [D[0], C[1]]];
+    else {
+      const best = ranked.map((r, i) => ({ ...r[2], group: 'ABCDEF'[i] })).sort(overall).slice(0, 4);
+      // which third places each group winner may meet (as at Euro): B, F, E, C
+      const allowed = ['ADEF', 'ABC', 'ABCD', 'DEF'];
+      const assign = (slot, left) => {
+        if (slot === 4) return [];
+        for (const team of left) {
+          if (!allowed[slot].includes(team.group)) continue;
+          const rest = assign(slot + 1, left.filter(x => x !== team));
+          if (rest) return [team.flag, ...rest];
+        }
+        return null;
+      };
+      const [vB, vF, vE, vC] = assign(0, best) || best.map(x => x.flag);
+      pairs = [[B[0], vB], [A[0], C[1]], [F[0], vF], [D[1], E[1]], [E[0], vE], [D[0], F[1]], [C[0], vC], [A[1], B[1]]];
+    }
+    return pairs.map(([home, away]) => ({ home, away, score: null }));
+  }
+
+  function renderBracket() {
+    const columns = [];
+    for (let count = knockout[0].length, r = 0; count >= 1; count /= 2, r++) {
+      const matches = knockout[r] || Array.from({ length: count }, () => null);
+      columns.push(el('div', 'stage', el('h3', '', stageName(count)), el('div', 'ties', ...matches.map(m => {
+        const side = n => {
+          if (!m) return el('div', 'tie-team unknown', el('span', 'team-line', '?'));
+          const flag = n ? m.away : m.home;
+          const won = m.score && winner(m) === flag;
+          const goals = m.score ? m.score[n] + (m.pens ? ' (' + m.pens[n] + ')' : '') : '–';
+          return el('div', 'tie-team' + (won ? ' won' : m.score ? ' out' : ''), teamLine(flag), el('b', '', goals));
+        };
+        return el('div', 'tie', side(0), side(1));
+      }))));
+    }
+    if (finished()) {
+      const champion = winner(knockout[knockout.length - 1][0]);
+      columns.push(el('div', 'stage', el('h3', '', '🏆 ' + t('Champion')),
+        el('div', 'ties', el('div', 'tie champion', el('div', 'big', '🏆'), teamLine(champion)))));
+    }
+    document.getElementById('tree').replaceChildren(...columns);
+    const button = document.getElementById('ko-schedule');
+    button.hidden = finished();
+    if (!finished()) button.textContent = t('Schedule') + ' – ' + stageName(knockout[koRound].length);
+    document.getElementById('finish').hidden = !finished();
+  }
+
+  // ===== SUMMARY =====
+  function renderSummary() {
+    const matches = [...fixtures.flat(), ...knockout.flat()];
+    const teams = groups.flat();
+    const record = new Map(teams.map(f => [f, { flag: f, stage: 0, pts: 0, gf: 0, ga: 0 }]));
+    let goals = 0, biggest = null;
+    matches.forEach(m => {
+      const [x, y] = m.score;
+      goals += x + y;
+      const h = record.get(m.home), a = record.get(m.away);
+      h.gf += x; h.ga += y; a.gf += y; a.ga += x;
+      h.pts += x > y ? 3 : x === y ? 1 : 0;
+      a.pts += y > x ? 3 : x === y ? 1 : 0;
+      if (!biggest || Math.abs(x - y) > Math.abs(biggest.score[0] - biggest.score[1])) biggest = m;
+    });
+    knockout.forEach((matchesInRound, r) => matchesInRound.forEach(m => {
+      record.get(m.home).stage = record.get(m.away).stage = r + 1;
+    }));
+    const final = knockout[knockout.length - 1][0];
+    record.get(winner(final)).stage++;
+
+    const order = [...record.values()].sort((a, b) => (b.stage - a.stage) || overall(a, b));
+    // dark horse: went much further than the ranking suggested
+    const expected = order.map(r => r.stage);
+    const horse = byRank(teams).map((flag, i) => ({ flag, gain: record.get(flag).stage - expected[i] }))
+      .reduce((best, x) => x.gain >= best.gain ? x : best, { gain: 1 });
+    const scorers = [...record.values()].sort((a, b) => b.gf - a.gf)[0];
+
+    const card = (title, ...content) => el('div', 'group-box', el('h3', '', title), ...content);
+    const lines = list => list.map(r => teamLine(r.flag));
+    document.getElementById('summary-cards').replaceChildren(
+      card('🏆 ' + t('Champion'), teamLine(winner(final))),
+      card('🥈 ' + t('Runner-up'), teamLine(loser(final))),
+      card('🐴 ' + t('Dark horse'), horse.flag ? teamLine(horse.flag) : el('div', '', t('No surprises'))),
+      card('⭐ ' + t('Best teams'), ...lines(order.slice(0, 4))),
+      card('🥶 ' + t('Weakest teams'), ...lines(order.slice(-3).reverse())),
+      card('⚽ ' + t('Goals in the tournament'), el('div', 'number', String(goals)),
+        el('div', '', (goals / matches.length).toFixed(2) + ' ' + t('per match'))),
+      card('🔥 ' + t('Most goals scored'), teamLine(scorers.flag), el('div', 'number', String(scorers.gf))),
+      card('💥 ' + t('Biggest win'), teamLine(biggest.home), el('div', 'number', biggest.score.join(' : ')), teamLine(biggest.away)));
+  }
+  function confetti() {
+    const colors = ['#ffe259', '#ff5b4d', '#2f8cff', '#22d3a6', '#ffffff'];
+    for (let i = 0; i < 90; i++) {
+      const piece = el('i', 'confetti');
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDelay = Math.random() * 1.5 + 's';
+      piece.style.animationDuration = 2.5 + Math.random() * 2 + 's';
+      piece.addEventListener('animationend', () => piece.remove());
+      document.body.append(piece);
+    }
+  }
+
+  document.getElementById('to-bracket').addEventListener('click', () => {
+    if (!knockout.length) knockout = [firstKnockoutRound()];
+    renderBracket(); goTo('bracket');
+  });
+  document.getElementById('to-groups').addEventListener('click', () => { renderTables(); goTo('tables'); });
+  document.getElementById('finish').addEventListener('click', () => { renderSummary(); goTo('summary'); confetti(); });
+  document.getElementById('see-groups').addEventListener('click', () => { renderTables(); goTo('tables'); });
+  document.getElementById('see-bracket').addEventListener('click', () => { renderBracket(); goTo('bracket'); });
+  document.getElementById('lobby').addEventListener('click', () => {
+    deleteTournament();
+    leaveLeague();
+    showScreen('');
+  });
+
+  // ===== LOADING =====
+  let loadingRun = 0;
+  function createTournament() {
+    const run = ++loadingRun;
+    const duration = 4000 + Math.random() * 6000;   // 4-10 seconds
+    const start = performance.now();
+    const screen = document.getElementById('loading');
+    const steps = ['Drawing groups...', 'Preparing the schedule...', 'Mowing the pitch...', 'Letting the fans in...'];
+    document.getElementById('loading-title').textContent = t('Creating tournament...');
+    showScreen('loading');
+    (function frame(now) {
+      if (run !== loadingRun || !screen.classList.contains('active')) return;   // user left (Esc)
+      const done = Math.max(0, Math.min(1, (now - start) / duration));
+      document.getElementById('bar').style.width = done * 100 + '%';
+      document.getElementById('runner').style.left = done * 100 + '%';
+      document.getElementById('runner').style.rotate = done * 1440 + 'deg';
+      document.getElementById('percent').textContent = Math.floor(done * 100) + '%';
+      document.getElementById('status').textContent = t(steps[Math.min(3, Math.floor(done * 4))]);
+      if (done < 1) requestAnimationFrame(frame);
+      else {
+        if (!drawn) groups = groups.map(shuffle);   // manual groups: draw the positions now
+        knockout = []; koRound = 0; playing = 'group';
+        fixtures = makeFixtures(); round = 0; renderTables(); goTo('tables');
+      }
+    })(start);
+  }
+
+  // ===== EXIT, DELETE, RESET =====
+  const CREATING = ['settings', 'hosts', 'squad', 'manual', 'draw'];
+  const activeScreen = () => (document.querySelector('.screen.active') || {}).id;
+
+  function somethingAdded(screen) {
+    if (screen === 'settings') return hosts.length > 0 || teamsSelect.value !== '8';
+    if (screen === 'hosts') return picked.length > 0;
+    if (screen === 'squad') return squad.length > 0;
+    if (screen === 'manual') return groups.flat().length > 0;
+    if (screen === 'draw') return drawn;
+    return false;
+  }
+  function updateCorners() {
+    const screen = activeScreen();
+    document.getElementById('quit').hidden = !['euro', ...CREATING, 'tables', 'bracket', 'summary'].includes(screen);
+    document.getElementById('discard').hidden = screen !== 'matches';
+    document.getElementById('reset').hidden = !somethingAdded(screen);
+  }
+  function resetSettings() {
+    teamsSelect.value = '8';
+    document.getElementById('groups').textContent = 2;
+    hosts = []; picked = []; squad = [];
+    squadChanged();
+    showChosen();
+  }
+  document.getElementById('reset').addEventListener('click', () => {
+    const screen = activeScreen();
+    if (screen === 'settings') resetSettings();
+    if (screen === 'hosts') { picked = []; refreshHosts(); }
+    if (screen === 'squad') { squad = []; groups = []; step = 0; drawn = false; renderSquad(); }
+    if (screen === 'manual') { groups = []; step = 0; renderManual(); }
+    if (screen === 'draw') { groups = []; drawn = false; renderDraw(); }
+  });
+
+  function deleteTournament() {
+    fixtures = null; round = 0; draft = []; knockout = []; koRound = 0;
+    resetSettings();
+  }
+  const dialog = document.getElementById('dialog');
+  document.getElementById('quit').addEventListener('click', () => { dialog.hidden = false; });
+  document.getElementById('dialog-back').addEventListener('click', () => { dialog.hidden = true; });
+  document.getElementById('dialog-exit').addEventListener('click', () => { dialog.hidden = true; showScreen('tournament'); });
+  document.getElementById('dialog-delete').addEventListener('click', () => {
+    dialog.hidden = true;
+    deleteTournament();
+    showScreen('tournament');
+  });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') dialog.hidden = true; });
+  document.addEventListener('click', updateCorners);
+  const screens = new MutationObserver(updateCorners);
+  document.querySelectorAll('.screen').forEach(sc => screens.observe(sc, { attributes: true, attributeFilter: ['class'] }));
+
+  function refreshEuro() {
+    showChosen();
+    const active = (document.querySelector('.screen.active') || {}).id;
+    if (active === 'squad') renderSquad();
+    if (active === 'manual') renderManual();
+    if (active === 'draw') renderDraw();
+    if (active === 'tables') renderTables();
+    if (active === 'matches') renderMatches();
+    if (active === 'bracket') renderBracket();
+    if (active === 'summary') renderSummary();
+  }
+
+  document.getElementById('open-squad').addEventListener('click', () => { renderSquad(); goTo('squad'); });
+  document.getElementById('squad-done').addEventListener('click', () => {
+    goTo('mode');
+  });
+  document.getElementById('manual-start').addEventListener('click', () => {
+    groups = []; step = 0; drawn = false;
+    goTo('manual'); renderManual();
+  });
+  document.getElementById('manual-next').addEventListener('click', () => {
+    if (step === groupCount() - 1) { createTournament(); return; }
+    step++;
+    goTo('manual'); renderManual();
+  });
+  document.getElementById('manual-back').addEventListener('click', () => {
+    if (step === 0) { goTo('mode'); return; }
+    step--;
+    goTo('manual'); renderManual();
+  });
+  document.getElementById('auto-start').addEventListener('click', () => {
+    groups = []; drawn = false;
+    goTo('draw'); renderDraw();
+  });
+  document.getElementById('draw-button').addEventListener('click', () => {
+    const pots = makePots().map(shuffle);
+    groups = Array.from({ length: groupCount() }, (_, i) => shuffle(pots.map(pot => pot[i])));   // also draws the position
+    drawn = true;
+    renderDraw();
+  });
+  document.getElementById('draw-done').addEventListener('click', createTournament);
 
   // ===== FAN CHANTS (doping.mp3 must be in the same folder as this page) =====
   const soundButton = document.getElementById('sound');
@@ -835,6 +1947,100 @@
   // ===== LANGUAGES =====
   const WORDS = {
     pl: {
+      'Bracket': 'Drabinka',
+      '🏆 Bracket 🏆': '🏆 Drabinka 🏆',
+      '⬅️ Back to groups': '⬅️ Wróć do grup',
+      'Round of 16': '1/8 finału',
+      'Quarter-finals': '1/4 finału',
+      'Semi-finals': '1/2 finału',
+      'Final': 'Finał',
+      'Penalties': 'Karne',
+      'Penalties cannot end level!': 'Karne nie mogą skończyć się remisem!',
+      'Champion': 'Mistrz',
+      '✨ Tournament summary ✨': '✨ Podsumowanie turnieju ✨',
+      'Runner-up': 'Wicemistrz',
+      'Dark horse': 'Czarny koń',
+      'No surprises': 'Bez niespodzianek',
+      'Best teams': 'Najlepsze drużyny',
+      'Weakest teams': 'Najgorsze drużyny',
+      'Goals in the tournament': 'Gole w turnieju',
+      'per match': 'na mecz',
+      'Most goals scored': 'Najwięcej strzelonych goli',
+      'Biggest win': 'Najwyższa wygrana',
+      'Groups': 'Grupy',
+      'Back to lobby': 'Wróć do lobby',
+      'Schedule': 'Terminarz',
+      'Matchday': 'Kolejka',
+      'Simulate': 'Symuluj',
+      'Simulate all': 'Symuluj wszystkie',
+      'Save': 'Zapisz',
+      '⬅️ Back without saving': '⬅️ Wróć bez zapisywania',
+      '↺ Reset': '↺ Reset',
+      'What do you want to do?': 'Co chcesz zrobić?',
+      'Exit': 'Wyjdź',
+      'Delete tournament': 'Usuń turniej',
+      'Fill in all the results! Missing:': 'Uzupełnij wszystkie wyniki! Brakuje:',
+      'Third places': 'Trzecie miejsca',
+      'semi-finals': 'awans do 1/2 finału',
+      'quarter-finals': 'awans do 1/4 finału',
+      'round of 16': 'awans do 1/8 finału',
+      'best third places': 'awans z 3. miejsca',
+      'Group stage finished!': 'Koniec fazy grupowej!',
+      'Drawing groups...': 'Losowanie grup...',
+      'Preparing the schedule...': 'Układanie terminarza...',
+      'Mowing the pitch...': 'Koszenie murawy...',
+      'Letting the fans in...': 'Wpuszczanie kibiców...',
+      'Choose teams': 'Wybierz drużyny',
+      'Finish': 'Zakończ',
+      'Make the groups': 'Utwórz grupy',
+      'Manual groups': 'Ręczne grupy',
+      'Automatic draw': 'Automatyczne losowanie',
+      'Next': 'Dalej',
+      'Group': 'Grupa',
+      'Pot': 'Koszyk',
+      'Draw groups': 'Losuj grupy',
+      'Draw again': 'Losuj ponownie',
+      'Creating tournament...': 'Tworzenie turnieju...',
+      'Team': 'Drużyna',
+      'P': 'M',
+      'W': 'W',
+      'D': 'R',
+      'L': 'P',
+      'Goals': 'Br',
+      'Pts': 'Pkt',
+      'Create Euro': 'Stwórz Euro',
+      'Number of teams:': 'Liczba drużyn:',
+      'Groups:': 'Grupy:',
+      'Host:': 'Gospodarz:',
+      'Choose hosts': 'Wybierz gospodarzy',
+      '🌍 Choose hosts 🌍': '🌍 Wybierz gospodarzy 🌍',
+      'Selected:': 'Wybrano:',
+      'ADD': 'DODAJ',
+      'Portugal': 'Portugalia',
+      'Belgium': 'Belgia',
+      'Netherlands': 'Holandia',
+      'Switzerland': 'Szwajcaria',
+      'Italy': 'Włochy',
+      'Croatia': 'Chorwacja',
+      'Norway': 'Norwegia',
+      'Denmark': 'Dania',
+      'Austria': 'Austria',
+      'Turkey': 'Turcja',
+      'Sweden': 'Szwecja',
+      'Russia': 'Rosja',
+      'Ukraine': 'Ukraina',
+      'Hungary': 'Węgry',
+      'Greece': 'Grecja',
+      'Wales': 'Walia',
+      'Scotland': 'Szkocja',
+      'Serbia': 'Serbia',
+      'Slovakia': 'Słowacja',
+      'Slovenia': 'Słowenia',
+      'Czechia': 'Czechy',
+      'Ireland': 'Irlandia',
+      'Bosnia and Herzegovina': 'Bośnia i Hercegowina',
+      'Romania': 'Rumunia',
+      'Northern Ireland': 'Irlandia Północna',
       'Football League': 'Liga Piłkarska',
       'Simulator': 'Symulator',
       'CREATE': 'STWÓRZ',
@@ -854,6 +2060,100 @@
       '🌟 Best of Europe ⚽': '🌟 Najlepsi w Europie ⚽'
     },
     de: {
+      'Bracket': 'Turnierbaum',
+      '🏆 Bracket 🏆': '🏆 Turnierbaum 🏆',
+      '⬅️ Back to groups': '⬅️ Zurück zu den Gruppen',
+      'Round of 16': 'Achtelfinale',
+      'Quarter-finals': 'Viertelfinale',
+      'Semi-finals': 'Halbfinale',
+      'Final': 'Finale',
+      'Penalties': 'Elfmeterschießen',
+      'Penalties cannot end level!': 'Elfmeterschießen kann nicht unentschieden enden!',
+      'Champion': 'Europameister',
+      '✨ Tournament summary ✨': '✨ Turnierbilanz ✨',
+      'Runner-up': 'Vizemeister',
+      'Dark horse': 'Überraschungsteam',
+      'No surprises': 'Keine Überraschungen',
+      'Best teams': 'Beste Teams',
+      'Weakest teams': 'Schwächste Teams',
+      'Goals in the tournament': 'Tore im Turnier',
+      'per match': 'pro Spiel',
+      'Most goals scored': 'Die meisten Tore',
+      'Biggest win': 'Höchster Sieg',
+      'Groups': 'Gruppen',
+      'Back to lobby': 'Zurück zur Lobby',
+      'Schedule': 'Spielplan',
+      'Matchday': 'Spieltag',
+      'Simulate': 'Simulieren',
+      'Simulate all': 'Alle simulieren',
+      'Save': 'Speichern',
+      '⬅️ Back without saving': '⬅️ Zurück ohne Speichern',
+      '↺ Reset': '↺ Zurücksetzen',
+      'What do you want to do?': 'Was möchtest du tun?',
+      'Exit': 'Verlassen',
+      'Delete tournament': 'Turnier löschen',
+      'Fill in all the results! Missing:': 'Trage alle Ergebnisse ein! Es fehlen:',
+      'Third places': 'Gruppendritte',
+      'semi-finals': 'Halbfinale',
+      'quarter-finals': 'Viertelfinale',
+      'round of 16': 'Achtelfinale',
+      'best third places': 'beste Gruppendritte',
+      'Group stage finished!': 'Gruppenphase beendet!',
+      'Drawing groups...': 'Gruppen werden ausgelost...',
+      'Preparing the schedule...': 'Spielplan wird erstellt...',
+      'Mowing the pitch...': 'Rasen wird gemäht...',
+      'Letting the fans in...': 'Fans werden eingelassen...',
+      'Choose teams': 'Teams wählen',
+      'Finish': 'Fertig',
+      'Make the groups': 'Gruppen erstellen',
+      'Manual groups': 'Gruppen selbst wählen',
+      'Automatic draw': 'Automatische Auslosung',
+      'Next': 'Weiter',
+      'Group': 'Gruppe',
+      'Pot': 'Topf',
+      'Draw groups': 'Gruppen auslosen',
+      'Draw again': 'Neu auslosen',
+      'Creating tournament...': 'Turnier wird erstellt...',
+      'Team': 'Team',
+      'P': 'Sp',
+      'W': 'S',
+      'D': 'U',
+      'L': 'N',
+      'Goals': 'Tore',
+      'Pts': 'Pkt',
+      'Create Euro': 'Euro erstellen',
+      'Number of teams:': 'Anzahl der Teams:',
+      'Groups:': 'Gruppen:',
+      'Host:': 'Gastgeber:',
+      'Choose hosts': 'Gastgeber wählen',
+      '🌍 Choose hosts 🌍': '🌍 Gastgeber wählen 🌍',
+      'Selected:': 'Ausgewählt:',
+      'ADD': 'HINZUFÜGEN',
+      'Portugal': 'Portugal',
+      'Belgium': 'Belgien',
+      'Netherlands': 'Niederlande',
+      'Switzerland': 'Schweiz',
+      'Italy': 'Italien',
+      'Croatia': 'Kroatien',
+      'Norway': 'Norwegen',
+      'Denmark': 'Dänemark',
+      'Austria': 'Österreich',
+      'Turkey': 'Türkei',
+      'Sweden': 'Schweden',
+      'Russia': 'Russland',
+      'Ukraine': 'Ukraine',
+      'Hungary': 'Ungarn',
+      'Greece': 'Griechenland',
+      'Wales': 'Wales',
+      'Scotland': 'Schottland',
+      'Serbia': 'Serbien',
+      'Slovakia': 'Slowakei',
+      'Slovenia': 'Slowenien',
+      'Czechia': 'Tschechien',
+      'Ireland': 'Irland',
+      'Bosnia and Herzegovina': 'Bosnien und Herzegowina',
+      'Romania': 'Rumänien',
+      'Northern Ireland': 'Nordirland',
       'Football League': 'Fußball-Liga',
       'Simulator': 'Simulator',
       'CREATE': 'ERSTELLEN',
@@ -873,6 +2173,100 @@
       '🌟 Best of Europe ⚽': '🌟 Das Beste aus Europa ⚽'
     },
     es: {
+      'Bracket': 'Cuadro',
+      '🏆 Bracket 🏆': '🏆 Cuadro 🏆',
+      '⬅️ Back to groups': '⬅️ Volver a los grupos',
+      'Round of 16': 'Octavos de final',
+      'Quarter-finals': 'Cuartos de final',
+      'Semi-finals': 'Semifinales',
+      'Final': 'Final',
+      'Penalties': 'Penaltis',
+      'Penalties cannot end level!': '¡Los penaltis no pueden acabar en empate!',
+      'Champion': 'Campeón',
+      '✨ Tournament summary ✨': '✨ Resumen del torneo ✨',
+      'Runner-up': 'Subcampeón',
+      'Dark horse': 'Revelación',
+      'No surprises': 'Sin sorpresas',
+      'Best teams': 'Mejores equipos',
+      'Weakest teams': 'Peores equipos',
+      'Goals in the tournament': 'Goles en el torneo',
+      'per match': 'por partido',
+      'Most goals scored': 'Más goles marcados',
+      'Biggest win': 'Mayor goleada',
+      'Groups': 'Grupos',
+      'Back to lobby': 'Volver al inicio',
+      'Schedule': 'Calendario',
+      'Matchday': 'Jornada',
+      'Simulate': 'Simular',
+      'Simulate all': 'Simular todos',
+      'Save': 'Guardar',
+      '⬅️ Back without saving': '⬅️ Volver sin guardar',
+      '↺ Reset': '↺ Reiniciar',
+      'What do you want to do?': '¿Qué quieres hacer?',
+      'Exit': 'Salir',
+      'Delete tournament': 'Eliminar torneo',
+      'Fill in all the results! Missing:': '¡Completa todos los resultados! Faltan:',
+      'Third places': 'Terceros puestos',
+      'semi-finals': 'semifinales',
+      'quarter-finals': 'cuartos de final',
+      'round of 16': 'octavos de final',
+      'best third places': 'mejores terceros',
+      'Group stage finished!': '¡Fase de grupos terminada!',
+      'Drawing groups...': 'Sorteando grupos...',
+      'Preparing the schedule...': 'Preparando el calendario...',
+      'Mowing the pitch...': 'Cortando el césped...',
+      'Letting the fans in...': 'Entrando la afición...',
+      'Choose teams': 'Elegir equipos',
+      'Finish': 'Terminar',
+      'Make the groups': 'Crear grupos',
+      'Manual groups': 'Grupos manuales',
+      'Automatic draw': 'Sorteo automático',
+      'Next': 'Siguiente',
+      'Group': 'Grupo',
+      'Pot': 'Bombo',
+      'Draw groups': 'Sortear grupos',
+      'Draw again': 'Sortear de nuevo',
+      'Creating tournament...': 'Creando torneo...',
+      'Team': 'Equipo',
+      'P': 'PJ',
+      'W': 'G',
+      'D': 'E',
+      'L': 'P',
+      'Goals': 'Goles',
+      'Pts': 'Pts',
+      'Create Euro': 'Crear Euro',
+      'Number of teams:': 'Número de equipos:',
+      'Groups:': 'Grupos:',
+      'Host:': 'Anfitrión:',
+      'Choose hosts': 'Elegir anfitriones',
+      '🌍 Choose hosts 🌍': '🌍 Elige anfitriones 🌍',
+      'Selected:': 'Seleccionados:',
+      'ADD': 'AÑADIR',
+      'Portugal': 'Portugal',
+      'Belgium': 'Bélgica',
+      'Netherlands': 'Países Bajos',
+      'Switzerland': 'Suiza',
+      'Italy': 'Italia',
+      'Croatia': 'Croacia',
+      'Norway': 'Noruega',
+      'Denmark': 'Dinamarca',
+      'Austria': 'Austria',
+      'Turkey': 'Turquía',
+      'Sweden': 'Suecia',
+      'Russia': 'Rusia',
+      'Ukraine': 'Ucrania',
+      'Hungary': 'Hungría',
+      'Greece': 'Grecia',
+      'Wales': 'Gales',
+      'Scotland': 'Escocia',
+      'Serbia': 'Serbia',
+      'Slovakia': 'Eslovaquia',
+      'Slovenia': 'Eslovenia',
+      'Czechia': 'Chequia',
+      'Ireland': 'Irlanda',
+      'Bosnia and Herzegovina': 'Bosnia y Herzegovina',
+      'Romania': 'Rumanía',
+      'Northern Ireland': 'Irlanda del Norte',
       'Football League': 'Liga de Fútbol',
       'Simulator': 'Simulador',
       'CREATE': 'CREAR',
@@ -892,6 +2286,100 @@
       '🌟 Best of Europe ⚽': '🌟 Lo mejor de Europa ⚽'
     },
     ru: {
+      'Bracket': 'Сетка',
+      '🏆 Bracket 🏆': '🏆 Сетка 🏆',
+      '⬅️ Back to groups': '⬅️ Назад к группам',
+      'Round of 16': '1/8 финала',
+      'Quarter-finals': 'Четвертьфинал',
+      'Semi-finals': 'Полуфинал',
+      'Final': 'Финал',
+      'Penalties': 'Пенальти',
+      'Penalties cannot end level!': 'Серия пенальти не может закончиться вничью!',
+      'Champion': 'Чемпион',
+      '✨ Tournament summary ✨': '✨ Итоги турнира ✨',
+      'Runner-up': 'Финалист',
+      'Dark horse': 'Тёмная лошадка',
+      'No surprises': 'Без сюрпризов',
+      'Best teams': 'Лучшие команды',
+      'Weakest teams': 'Худшие команды',
+      'Goals in the tournament': 'Голы в турнире',
+      'per match': 'за матч',
+      'Most goals scored': 'Больше всего голов',
+      'Biggest win': 'Самая крупная победа',
+      'Groups': 'Группы',
+      'Back to lobby': 'Вернуться в лобби',
+      'Schedule': 'Расписание',
+      'Matchday': 'Тур',
+      'Simulate': 'Симулировать',
+      'Simulate all': 'Симулировать все',
+      'Save': 'Сохранить',
+      '⬅️ Back without saving': '⬅️ Назад без сохранения',
+      '↺ Reset': '↺ Сброс',
+      'What do you want to do?': 'Что вы хотите сделать?',
+      'Exit': 'Выйти',
+      'Delete tournament': 'Удалить турнир',
+      'Fill in all the results! Missing:': 'Заполните все результаты! Не хватает:',
+      'Third places': 'Третьи места',
+      'semi-finals': 'полуфинал',
+      'quarter-finals': 'четвертьфинал',
+      'round of 16': '1/8 финала',
+      'best third places': 'лучшие третьи места',
+      'Group stage finished!': 'Групповой этап завершён!',
+      'Drawing groups...': 'Жеребьёвка групп...',
+      'Preparing the schedule...': 'Составление расписания...',
+      'Mowing the pitch...': 'Стрижём газон...',
+      'Letting the fans in...': 'Впускаем болельщиков...',
+      'Choose teams': 'Выбрать команды',
+      'Finish': 'Готово',
+      'Make the groups': 'Создать группы',
+      'Manual groups': 'Группы вручную',
+      'Automatic draw': 'Автоматическая жеребьёвка',
+      'Next': 'Далее',
+      'Group': 'Группа',
+      'Pot': 'Корзина',
+      'Draw groups': 'Провести жеребьёвку',
+      'Draw again': 'Повторить жеребьёвку',
+      'Creating tournament...': 'Создание турнира...',
+      'Team': 'Команда',
+      'P': 'И',
+      'W': 'В',
+      'D': 'Н',
+      'L': 'П',
+      'Goals': 'Мячи',
+      'Pts': 'О',
+      'Create Euro': 'Создать Евро',
+      'Number of teams:': 'Количество команд:',
+      'Groups:': 'Группы:',
+      'Host:': 'Хозяин:',
+      'Choose hosts': 'Выбрать хозяев',
+      '🌍 Choose hosts 🌍': '🌍 Выберите хозяев 🌍',
+      'Selected:': 'Выбрано:',
+      'ADD': 'ДОБАВИТЬ',
+      'Portugal': 'Португалия',
+      'Belgium': 'Бельгия',
+      'Netherlands': 'Нидерланды',
+      'Switzerland': 'Швейцария',
+      'Italy': 'Италия',
+      'Croatia': 'Хорватия',
+      'Norway': 'Норвегия',
+      'Denmark': 'Дания',
+      'Austria': 'Австрия',
+      'Turkey': 'Турция',
+      'Sweden': 'Швеция',
+      'Russia': 'Россия',
+      'Ukraine': 'Украина',
+      'Hungary': 'Венгрия',
+      'Greece': 'Греция',
+      'Wales': 'Уэльс',
+      'Scotland': 'Шотландия',
+      'Serbia': 'Сербия',
+      'Slovakia': 'Словакия',
+      'Slovenia': 'Словения',
+      'Czechia': 'Чехия',
+      'Ireland': 'Ирландия',
+      'Bosnia and Herzegovina': 'Босния и Герцеговина',
+      'Romania': 'Румыния',
+      'Northern Ireland': 'Северная Ирландия',
       'Football League': 'Футбольная Лига',
       'Simulator': 'Симулятор',
       'CREATE': 'СОЗДАТЬ',
@@ -931,6 +2419,7 @@
     });
     document.documentElement.lang = lang;
     document.title = TITLES[lang];
+    refreshEuro();
     langMenu.querySelectorAll('button').forEach(b => b.classList.toggle('selected', b.dataset.lang === lang));
     try { localStorage.setItem('language', lang); } catch (e) {}
   }
