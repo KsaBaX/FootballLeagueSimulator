@@ -362,7 +362,31 @@
     border: 2px solid #fff;
     border-radius: 12px;
   }
-  body.league-page #lang { display: none; }
+  #lang-menu {
+    position: fixed;
+    top: calc(66px + env(safe-area-inset-top, 0px));
+    right: 12px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    background: #0b1026;
+    border: 2px solid #fff;
+    border-radius: 12px;
+  }
+  #lang-menu[hidden] { display: none; }
+  #lang-menu button {
+    padding: 8px 22px;
+    font-size: 1.3rem;
+    color: #fff;
+    background: #232e61;
+    border: 0;
+    border-radius: 8px;
+  }
+  #lang-menu button.selected { color: #2b1d00; background: #ffd400; }
+  body.league-page #lang,
+  body.league-page #lang-menu { display: none; }
 
   @media (orientation: portrait) {
     h1 { font-size: 16.5vw; letter-spacing: 2px; line-height: 1; }
@@ -876,54 +900,129 @@
   requestAnimationFrame(drawStands);
 </script>
 
-<button id="lang" type="button"></button>
+<button id="lang" type="button" aria-label="Language">🌐</button>
+<div id="lang-menu" hidden>
+  <button type="button" data-lang="pl">Polski</button>
+  <button type="button" data-lang="en">English</button>
+  <button type="button" data-lang="de">Deutsch</button>
+  <button type="button" data-lang="es">Español</button>
+  <button type="button" data-lang="ru">Русский</button>
+</div>
 <script>
-  // ===== LANGUAGE: ENGLISH / POLSKI =====
-  const POLISH = {
-    'Football League': 'Liga Piłkarska',
-    'Simulator': 'Symulator',
-    'CREATE': 'STWÓRZ',
-    '🎮 What do you want to create? 🎮': '🎮 Co chcesz stworzyć? 🎮',
-    'Create Club League ⚽': 'Stwórz ligę klubową ⚽',
-    'Create World Tournament 🏆': 'Stwórz turniej reprezentacji 🏆',
-    '⬅️ Back': '⬅️ Wróć',
-    '🌍 Choose a country ⚽': '🌍 Wybierz kraj ⚽',
-    'England': 'Anglia',
-    'Spain': 'Hiszpania',
-    'France': 'Francja',
-    'Germany': 'Niemcy',
-    'Poland': 'Polska',
-    '✨ Choose your tournament ✨': '✨ Wybierz turniej ✨',
-    'World Cup': 'Mistrzostwa Świata',
-    '🌎 The whole world 🌍': '🌎 Cały świat 🌍',
-    '🌟 Best of Europe ⚽': '🌟 Najlepsi w Europie ⚽'
+  // ===== LANGUAGES =====
+  const WORDS = {
+    pl: {
+      'Football League': 'Liga Piłkarska',
+      'Simulator': 'Symulator',
+      'CREATE': 'STWÓRZ',
+      '🎮 What do you want to create? 🎮': '🎮 Co chcesz stworzyć? 🎮',
+      'Create Club League ⚽': 'Stwórz ligę klubową ⚽',
+      'Create World Tournament 🏆': 'Stwórz turniej reprezentacji 🏆',
+      '⬅️ Back': '⬅️ Wróć',
+      '🌍 Choose a country ⚽': '🌍 Wybierz kraj ⚽',
+      'England': 'Anglia',
+      'Spain': 'Hiszpania',
+      'France': 'Francja',
+      'Germany': 'Niemcy',
+      'Poland': 'Polska',
+      '✨ Choose your tournament ✨': '✨ Wybierz turniej ✨',
+      'World Cup': 'Mistrzostwa Świata',
+      '🌎 The whole world 🌍': '🌎 Cały świat 🌍',
+      '🌟 Best of Europe ⚽': '🌟 Najlepsi w Europie ⚽'
+    },
+    de: {
+      'Football League': 'Fußball-Liga',
+      'Simulator': 'Simulator',
+      'CREATE': 'ERSTELLEN',
+      '🎮 What do you want to create? 🎮': '🎮 Was möchtest du erstellen? 🎮',
+      'Create Club League ⚽': 'Vereinsliga erstellen ⚽',
+      'Create World Tournament 🏆': 'Länderturnier erstellen 🏆',
+      '⬅️ Back': '⬅️ Zurück',
+      '🌍 Choose a country ⚽': '🌍 Wähle ein Land ⚽',
+      'England': 'England',
+      'Spain': 'Spanien',
+      'France': 'Frankreich',
+      'Germany': 'Deutschland',
+      'Poland': 'Polen',
+      '✨ Choose your tournament ✨': '✨ Wähle ein Turnier ✨',
+      'World Cup': 'Weltmeisterschaft',
+      '🌎 The whole world 🌍': '🌎 Die ganze Welt 🌍',
+      '🌟 Best of Europe ⚽': '🌟 Das Beste aus Europa ⚽'
+    },
+    es: {
+      'Football League': 'Liga de Fútbol',
+      'Simulator': 'Simulador',
+      'CREATE': 'CREAR',
+      '🎮 What do you want to create? 🎮': '🎮 ¿Qué quieres crear? 🎮',
+      'Create Club League ⚽': 'Crear liga de clubes ⚽',
+      'Create World Tournament 🏆': 'Crear torneo de selecciones 🏆',
+      '⬅️ Back': '⬅️ Atrás',
+      '🌍 Choose a country ⚽': '🌍 Elige un país ⚽',
+      'England': 'Inglaterra',
+      'Spain': 'España',
+      'France': 'Francia',
+      'Germany': 'Alemania',
+      'Poland': 'Polonia',
+      '✨ Choose your tournament ✨': '✨ Elige un torneo ✨',
+      'World Cup': 'Copa Mundial',
+      '🌎 The whole world 🌍': '🌎 Todo el mundo 🌍',
+      '🌟 Best of Europe ⚽': '🌟 Lo mejor de Europa ⚽'
+    },
+    ru: {
+      'Football League': 'Футбольная Лига',
+      'Simulator': 'Симулятор',
+      'CREATE': 'СОЗДАТЬ',
+      '🎮 What do you want to create? 🎮': '🎮 Что вы хотите создать? 🎮',
+      'Create Club League ⚽': 'Создать клубную лигу ⚽',
+      'Create World Tournament 🏆': 'Создать турнир сборных 🏆',
+      '⬅️ Back': '⬅️ Назад',
+      '🌍 Choose a country ⚽': '🌍 Выберите страну ⚽',
+      'England': 'Англия',
+      'Spain': 'Испания',
+      'France': 'Франция',
+      'Germany': 'Германия',
+      'Poland': 'Польша',
+      '✨ Choose your tournament ✨': '✨ Выберите турнир ✨',
+      'World Cup': 'Чемпионат мира',
+      '🌎 The whole world 🌍': '🌎 Весь мир 🌍',
+      '🌟 Best of Europe ⚽': '🌟 Лучшие в Европе ⚽'
+    },
   };
+  const TITLES = { en: 'Football League Simulator', pl: 'Symulator Ligi Piłkarskiej', de: 'Fußball-Liga-Simulator', es: 'Simulador de Liga de Fútbol', ru: 'Симулятор футбольной лиги' };
 
   const texts = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
     const english = node.textContent.trim();
-    if (POLISH[english]) texts.push({ node: node, original: node.textContent, english: english });
+    if (WORDS.pl[english]) texts.push({ node: node, original: node.textContent, english: english });
   }
 
   const langButton = document.getElementById('lang');
-  let language = 'en';
-  try { language = localStorage.getItem('language') || 'en'; } catch (e) {}
+  const langMenu = document.getElementById('lang-menu');
 
   function setLanguage(lang) {
-    language = lang;
+    if (!TITLES[lang]) lang = 'en';
     texts.forEach(t => {
-      t.node.textContent = lang === 'pl' ? t.original.replace(t.english, POLISH[t.english]) : t.original;
+      t.node.textContent = lang === 'en' ? t.original : t.original.replace(t.english, WORDS[lang][t.english]);
     });
     document.documentElement.lang = lang;
-    document.title = lang === 'pl' ? 'Symulator Ligi Piłkarskiej' : 'Football League Simulator';
-    langButton.textContent = lang === 'pl' ? '🌐 English' : '🌐 Polski';
+    document.title = TITLES[lang];
+    langMenu.querySelectorAll('button').forEach(b => b.classList.toggle('selected', b.dataset.lang === lang));
     try { localStorage.setItem('language', lang); } catch (e) {}
   }
 
-  langButton.addEventListener('click', () => setLanguage(language === 'pl' ? 'en' : 'pl'));
-  setLanguage(language);
+  langButton.addEventListener('click', () => { langMenu.hidden = !langMenu.hidden; });
+  langMenu.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => { setLanguage(b.dataset.lang); langMenu.hidden = true; });
+  });
+  document.addEventListener('click', e => {
+    if (e.target !== langButton && !langMenu.contains(e.target)) langMenu.hidden = true;
+  });
+
+  let saved = 'en';
+  try { saved = localStorage.getItem('language') || 'en'; } catch (e) {}
+  setLanguage(saved);
 </script>
 <script>
   // ===== TITLE AND BUTTON DRAWN ON CANVAS (phone dark mode keeps canvas colors) =====
@@ -984,9 +1083,9 @@
         ['#ffffff', '#ffe259', '#ffa751', '#ffe259', '#ffffff']
           .forEach((color, n) => gold.addColorStop(n / 4, color));
         t.fillStyle = '#3a1d00';
-        t.fillText(text, x, y + size * 0.06);
+        t.fillText(text, x, y + size * 0.06, width);
         t.fillStyle = gold;
-        t.fillText(text, x, y);
+        t.fillText(text, x, y, width);
       });
     });
 
