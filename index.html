@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
+ 
   body {
     height: 100vh;
     height: 100dvh;
@@ -21,7 +21,7 @@
     0%, 100% { background-position: 0% 50%; }
     50%      { background-position: 100% 50%; }
   }
-
+ 
   /* Stadium floodlights */
   .floodlight {
     position: fixed;
@@ -38,7 +38,7 @@
   .right { right: -2vw; animation: shineRight 9s ease-in-out infinite alternate; }
   @keyframes shineLeft  { from { transform: rotate(-10deg); } to { transform: rotate(-38deg); } }
   @keyframes shineRight { from { transform: rotate(10deg); }  to { transform: rotate(38deg); } }
-
+ 
   /* Pitch in perspective */
   .pitch {
     position: fixed;
@@ -72,10 +72,10 @@
     height: 100%;
     background: rgba(255,255,255,.6);
   }
-
+ 
   #game { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
   #stands { position: fixed; left: 0; pointer-events: none; }
-
+ 
   /* Background behind the title */
   .rays {
     position: fixed;
@@ -91,7 +91,7 @@
     pointer-events: none;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-
+ 
   .glow {
     position: fixed;
     left: 50%;
@@ -104,7 +104,7 @@
     pointer-events: none;
   }
   @keyframes pulse { from { opacity: .6; } to { opacity: 1; } }
-
+ 
   .sky-star {
     position: fixed;
     width: 4px;
@@ -116,7 +116,7 @@
     pointer-events: none;
   }
   @keyframes twinkle { 0%, 100% { opacity: .1; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.2); } }
-
+ 
   .stars {
     margin-top: 14px;
     font-size: clamp(1.4rem, 3.5vw, 2.6rem);
@@ -133,7 +133,7 @@
     vertical-align: middle;
     background: linear-gradient(90deg, transparent, #ffe259, transparent);
   }
-
+ 
   .title {
     position: fixed;
     top: 36%;
@@ -167,7 +167,7 @@
   h1 span.small { font-size: .65em; }
   @keyframes shimmer { to { background-position: 200% center; } }
   @keyframes float   { 50% { transform: translateY(-12px); } }
-
+ 
   /* ===== BUTTONS ===== */
   button {
     font-family: inherit;
@@ -177,7 +177,7 @@
   }
   button:hover, button:focus-visible { scale: 1.07; }
   button:active { scale: .96; }
-
+ 
   .create {
     position: absolute;
     top: calc(100% + 2vh);
@@ -191,7 +191,7 @@
     border-radius: 14px;
     box-shadow: 0 6px 0 #a87400, 0 0 25px rgba(255,210,40,.7);
   }
-
+ 
   /* ===== WINDOWS AND SCREENS ===== */
   .screen {
     display: none;
@@ -206,7 +206,7 @@
   }
   .screen.active { display: flex; animation: appear .35s ease-out; }
   @keyframes appear { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
-
+ 
   .content { margin: auto; width: min(860px, 100%); }
   h2 {
     font-weight: 400;
@@ -228,7 +228,7 @@
   .card .icon { display: block; font-size: 4.5rem; margin-bottom: 10px; }
   .club  { background: linear-gradient(160deg, #0f9b4c, #064e2a); }
   .world { background: linear-gradient(160deg, #2f6bff, #3b1289); }
-
+ 
   .back {
     margin-top: 28px;
     padding: 8px 32px;
@@ -238,7 +238,7 @@
     border-radius: 14px;
     background: rgba(255,255,255,.12);
   }
-
+ 
   .soon {
     padding: 30px 20px;
     border: 3px dashed rgba(255,255,255,.45);
@@ -247,7 +247,7 @@
     letter-spacing: 2px;
     line-height: 1.5;
   }
-
+ 
   /* League page: same background, no stadium */
   body.league-page { overflow: auto; }
   body.league-page .title,
@@ -259,7 +259,7 @@
   body.league-page .sky-star,
   body.league-page #game { display: none; }
   body.league-page #league { background: rgba(3,8,30,.75); padding-bottom: 80px; }
-
+ 
   .countries {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -275,7 +275,7 @@
   }
   .country span { display: block; font-size: 2.6rem; }
   .country.selected { color: #2b1d00; background: #ffd400; border-color: #fff3a6; }
-
+ 
   #sound {
     position: fixed;
     left: 12px;
@@ -288,7 +288,7 @@
     border-radius: 12px;
     background: rgba(0,0,0,.5);
   }
-
+ 
   .team {
     position: fixed;
     right: 14px;
@@ -300,7 +300,7 @@
     text-shadow: 0 0 8px #00e5ff, 0 0 20px #00e5ff;
     pointer-events: none;
   }
-
+ 
   @media (orientation: portrait) {
     h1 { font-size: 16.5vw; letter-spacing: 2px; line-height: 1; }
     h1 span.small { font-size: .6em; }
@@ -311,14 +311,14 @@
 </style>
 </head>
 <body>
-
+ 
   <div class="rays"></div>
   <div class="glow"></div>
   <div class="floodlight left"></div>
   <div class="floodlight right"></div>
   <canvas id="stands"></canvas>
   <div class="pitch"></div>
-
+ 
   <!-- ===== MAIN SCREEN ===== -->
   <div class="title">
     <h1>
@@ -328,15 +328,15 @@
     <div class="stars">★★★</div>
     <button class="create" data-screen="choice">CREATE</button>
   </div>
-
+ 
   <canvas id="game"></canvas>
-
+ 
   <!-- ===== TWO WINDOWS TO CHOOSE FROM ===== -->
   <div class="screen" id="choice">
     <div class="content">
       <h2>🎮 What do you want to create? 🎮</h2>
       <div class="cards">
-        <button class="card club" data-screen="league">
+        <button class="card club">
           <span class="icon">🏟️</span>
           Create Club League ⚽
         </button>
@@ -348,7 +348,7 @@
       <button class="back" data-screen="">⬅️ Back</button>
     </div>
   </div>
-
+ 
   <!-- ===== CLUB LEAGUE ===== -->
   <div class="screen" id="league">
     <div class="content">
@@ -357,7 +357,7 @@
       <button class="back" data-screen="choice">⬅️ Back</button>
     </div>
   </div>
-
+ 
   <!-- ===== WORLD TOURNAMENT ===== -->
   <div class="screen" id="tournament">
     <div class="content">
@@ -366,30 +366,33 @@
       <button class="back" data-screen="choice">⬅️ Back</button>
     </div>
   </div>
-
+ 
   <button id="sound" aria-label="Sound on or off">🔊</button>
   <div class="team">KsaBaXTEAM</div>
-
+ 
 <script>
   // ===== SWITCHING SCREENS =====
   function showScreen(name) {
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === name));
   }
+  function leaveLeague() {
+    if (!document.body.classList.contains('league-page')) return;
+    document.body.classList.remove('league-page');
+    buildStands();
+  }
   document.querySelectorAll('[data-screen]').forEach(button => {
     button.addEventListener('click', () => {
-      if (button.dataset.screen !== 'league') {
-        document.body.classList.remove('league-page');
-      }
+      leaveLeague();
       showScreen(button.dataset.screen);
     });
   });
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      document.body.classList.remove('league-page');
+      leaveLeague();
       showScreen('');
     }
   });
-
+ 
   // ===== COUNTRY LIST & LEAGUE TAB =====
   const COUNTRIES = [
     ['🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'England'], ['🇪🇸', 'Spain'], ['🇮🇹', 'Italy'], ['🇩🇪', 'Germany'],
@@ -399,7 +402,7 @@
     ['🇧🇷', 'Brazil'], ['🇦🇷', 'Argentina'], ['🇺🇸', 'USA'], ['🇲🇽', 'Mexico'],
     ['🇸🇦', 'Saudi Arabia'], ['🇯🇵', 'Japan']
   ];
-
+ 
   const leagueSoon = document.querySelector('#league .soon');
   if (leagueSoon) {
     const countryList = document.createElement('div');
@@ -418,50 +421,43 @@
     leagueSoon.replaceWith(countryList);
     document.querySelector('#league h2').textContent = '🌍 Choose a country ⚽';
   }
-
+ 
   function showLeaguePage() {
     document.body.classList.add('league-page');
     showScreen('league');
   }
-
+ 
   const clubBtn = document.querySelector('.club');
   if (clubBtn) {
-    clubBtn.addEventListener('click', e => {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+    clubBtn.addEventListener('click', () => {
       const tab = window.open(location.href.split('#')[0] + '#league', '_blank');
       if (!tab) showLeaguePage();
     });
   }
-
+ 
   const leagueBack = document.querySelector('#league .back');
   if (leagueBack) {
-    leagueBack.addEventListener('click', e => {
-      if (window.opener) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        window.close();
-        return;
-      }
+    leagueBack.addEventListener('click', () => {
+      if (location.hash !== '#league') return;
+      if (window.opener) { window.close(); return; }
       history.replaceState(null, '', location.href.split('#')[0]);
-      document.body.classList.remove('league-page');
     });
   }
-
+ 
   if (location.hash === '#league') showLeaguePage();
-
+ 
   // ===== FAN CHANTS =====
   const VOLUME = 0.35;
   const soundButton = document.getElementById('sound');
   let audio = null, output, noise, muted = false;
-
+ 
   function noiseSource() {
     const source = audio.createBufferSource();
     source.buffer = noise;
     source.loop = true;
     return source;
   }
-
+ 
   function makeFilter(frequency, q) {
     const filter = audio.createBiquadFilter();
     filter.type = 'bandpass';
@@ -469,22 +465,22 @@
     filter.Q.value = q;
     return filter;
   }
-
+ 
   function startSound() {
     if (audio) { audio.resume(); return; }
     const AudioEngine = window.AudioContext || window.webkitAudioContext;
     if (!AudioEngine) return;
     audio = new AudioEngine();
     audio.resume();
-
+ 
     output = audio.createGain();
     output.gain.value = VOLUME;
     output.connect(audio.destination);
-
+ 
     noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-
+ 
     const crowd = noiseSource();
     const crowdVolume = audio.createGain();
     crowdVolume.gain.value = 0.18;
@@ -496,10 +492,10 @@
     crowd.connect(makeFilter(600, 0.6)).connect(crowdVolume).connect(output);
     crowd.start();
     wave.start();
-
+ 
     sing();
   }
-
+ 
   function note(pitch, start, length) {
     const filter = makeFilter(700, 0.8);
     filter.connect(output);
@@ -518,7 +514,7 @@
       voice.stop(begin + length);
     }
   }
-
+ 
   function clap(start) {
     const source = noiseSource();
     const gain = audio.createGain();
@@ -528,7 +524,7 @@
     source.start(start);
     source.stop(start + 0.1);
   }
-
+ 
   function sing() {
     if (audio && audio.state === 'running' && !document.hidden) {
       const now = audio.currentTime + 0.1;
@@ -539,13 +535,13 @@
     }
     setTimeout(sing, 7500);
   }
-
+ 
   ['click', 'touchend', 'keydown'].forEach(type => {
     window.addEventListener(type, e => {
       if (e.target !== soundButton && !muted) startSound();
     });
   });
-
+ 
   soundButton.addEventListener('click', () => {
     if (!audio) { muted = false; startSound(); return; }
     muted = !muted;
@@ -553,12 +549,12 @@
     if (!muted) audio.resume();
     soundButton.textContent = muted ? '🔇' : '🔊';
   });
-
+ 
   // ===== BALLS =====
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   let W, H;
-
+ 
   function resize() {
     const dpr = window.devicePixelRatio || 1;
     W = window.innerWidth;
@@ -571,20 +567,21 @@
   }
   window.addEventListener('resize', resize);
   resize();
-
+ 
   const GRAVITY = 0.18;
   const BOUNCE_POWER = 9;
   const MAX_BALLS = 12;
   const SPAWN_DELAY = [700, 2000];
-
+ 
   const mouse = { x: -999, y: -999 };
   window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
   window.addEventListener('pointerdown', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
   window.addEventListener('pointerup', e => { if (e.pointerType === 'touch') mouse.x = mouse.y = -999; });
+  window.addEventListener('pointercancel', () => { mouse.x = mouse.y = -999; });
   document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
-
+ 
   const balls = [];
-
+ 
   function newBall() {
     if (balls.length >= MAX_BALLS || document.hidden) return;
     const r = 20 + Math.random() * 18;
@@ -598,13 +595,13 @@
       bounces: 0
     });
   }
-
+ 
   function scheduleBall() {
     newBall();
     setTimeout(scheduleBall, SPAWN_DELAY[0] + Math.random() * (SPAWN_DELAY[1] - SPAWN_DELAY[0]));
   }
   scheduleBall();
-
+ 
   function pentagon(x, y, r, rotation) {
     ctx.beginPath();
     for (let i = 0; i < 5; i++) {
@@ -614,11 +611,11 @@
     ctx.closePath();
     ctx.fill();
   }
-
+ 
   function drawBall(ball) {
     ctx.save();
     ctx.translate(ball.x, ball.y);
-
+ 
     ctx.save();
     ctx.rotate(ball.angle);
     ctx.beginPath();
@@ -626,7 +623,7 @@
     ctx.fillStyle = '#fff';
     ctx.fill();
     ctx.clip();
-
+ 
     ctx.fillStyle = '#161616';
     ctx.strokeStyle = '#555';
     ctx.lineWidth = 1.5;
@@ -640,7 +637,7 @@
       pentagon(Math.cos(a) * ball.r, Math.sin(a) * ball.r, ball.r * 0.32, a + Math.PI);
     }
     ctx.restore();
-
+ 
     const shade = ctx.createRadialGradient(-ball.r * 0.35, -ball.r * 0.35, ball.r * 0.1, 0, 0, ball.r);
     shade.addColorStop(0, 'rgba(255,255,255,.35)');
     shade.addColorStop(1, 'rgba(0,0,0,.45)');
@@ -650,21 +647,21 @@
     ctx.fill();
     ctx.restore();
   }
-
+ 
   let last = performance.now();
-
+ 
   function loop(time) {
     const dt = Math.min((time - last) / 16.67, 3);
     last = time;
     ctx.clearRect(0, 0, W, H);
-
+ 
     for (let i = balls.length - 1; i >= 0; i--) {
       const ball = balls[i];
       ball.vy += GRAVITY * dt;
       ball.x += ball.vx * dt;
       ball.y += ball.vy * dt;
       ball.angle += ball.vx / ball.r * dt;
-
+ 
       const dx = ball.x - mouse.x;
       const dy = ball.y - mouse.y;
       const distance = Math.hypot(dx, dy);
@@ -677,24 +674,24 @@
         ball.y = mouse.y + ny * (ball.r + 9);
         ball.bounces = 0;
       }
-
+ 
       if (ball.x < ball.r)     { ball.x = ball.r;     ball.vx = Math.abs(ball.vx) * 0.85; }
       if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx) * 0.85; }
-
+ 
       const ground = H - ball.r - H * 0.04;
       if (ball.y > ground && ball.vy > 0 && ball.bounces < 2) {
         ball.y = ground;
         ball.vy *= -0.6;
         ball.bounces++;
       }
-
+ 
       if (ball.y > H + ball.r) { balls.splice(i, 1); continue; }
       drawBall(ball);
     }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-
+ 
   // ===== STARS IN THE SKY =====
   for (let i = 0; i < 45; i++) {
     const star = document.createElement('div');
@@ -704,7 +701,7 @@
     star.style.animationDelay = -Math.random() * 2.5 + 's';
     document.body.prepend(star);
   }
-
+ 
   // ===== STANDS AND FANS =====
   const stands = document.getElementById('stands');
   const sctx = stands.getContext('2d');
@@ -714,7 +711,7 @@
   const pick = list => list[Math.floor(Math.random() * list.length)];
   const ROWS = 5;
   let fans = [], SW, SH;
-
+ 
   function buildStands() {
     const dpr = window.devicePixelRatio || 1;
     SW = window.innerWidth;
@@ -725,7 +722,7 @@
     stands.style.height = SH + 'px';
     stands.style.top = (pitch.getBoundingClientRect().top - SH + 2) + 'px';
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
+ 
     fans = [];
     const h = (SH - 22) / ROWS;
     for (let row = 0; row < ROWS; row++) {
@@ -745,11 +742,11 @@
   }
   window.addEventListener('resize', buildStands);
   buildStands();
-
+ 
   function drawStands(time) {
     sctx.clearRect(0, 0, SW, SH);
     const h = (SH - 22) / ROWS;
-
+ 
     sctx.fillStyle = '#0b1026';
     sctx.fillRect(0, 8, SW, 14);
     for (let x = 20; x < SW; x += 45) {
@@ -758,21 +755,21 @@
       sctx.fillStyle = '#fffbe0';
       sctx.beginPath(); sctx.arc(x, 15, 3, 0, Math.PI * 2); sctx.fill();
     }
-
+ 
     let n = 0;
     for (let row = 0; row < ROWS; row++) {
       sctx.fillStyle = row % 2 ? '#1c2550' : '#232e61';
       sctx.fillRect(0, 22 + h * row, SW, h);
-
+ 
       while (n < fans.length && fans[n].row === row) {
         const fan = fans[n++];
         const jump = Math.max(0, Math.sin(time * fan.speed + fan.phase));
         const s = fan.size;
         const y = fan.y - jump * 7 * s;
-
+ 
         sctx.fillStyle = fan.shirt;
         sctx.fillRect(fan.x - 5 * s, y - 12 * s, 10 * s, 12 * s);
-
+ 
         const arm = jump > 0.3 ? -20 : -3;
         sctx.strokeStyle = fan.skin;
         sctx.lineWidth = 2.5 * s;
@@ -782,13 +779,13 @@
         sctx.moveTo(fan.x + 5 * s, y - 10 * s);
         sctx.lineTo(fan.x + 9 * s, y + arm * s);
         sctx.stroke();
-
+ 
         sctx.fillStyle = fan.skin;
         sctx.beginPath();
         sctx.arc(fan.x, y - 16 * s, 4.5 * s, 0, Math.PI * 2);
         sctx.fill();
       }
-
+ 
       sctx.fillStyle = 'rgba(255,255,255,.18)';
       sctx.fillRect(0, 22 + h * (row + 1) - 3, SW, 3);
     }
@@ -798,3 +795,4 @@
 </script>
 </body>
 </html>
+ 
