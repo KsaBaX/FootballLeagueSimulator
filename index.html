@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -73,7 +73,8 @@
     background: rgba(255,255,255,.6);
   }
 
-  #gra { position: fixed; inset: 0; z-index: 2; }
+  /* pointer-events: none, żeby dało się klikać przyciski */
+  #gra { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
   #trybuny { position: fixed; left: 0; pointer-events: none; }
 
   /* Tło za napisem */
@@ -142,7 +143,6 @@
     width: 95%;
     text-align: center;
     z-index: 1;
-    pointer-events: none;
     user-select: none;
   }
   h1 {
@@ -150,6 +150,7 @@
     font-size: clamp(3rem, 10vw, 9rem);
     line-height: .95;
     letter-spacing: 4px;
+    text-transform: uppercase;
     animation: unoszenie 4s ease-in-out infinite;
   }
   h1 span {
@@ -168,18 +169,111 @@
   @keyframes polysk    { to { background-position: 200% center; } }
   @keyframes unoszenie { 50% { transform: translateY(-12px); } }
 
+  /* ===== PRZYCISKI ===== */
+  button {
+    font-family: inherit;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: scale .15s;
+  }
+  button:hover, button:focus-visible { scale: 1.07; }
+  button:active { scale: .96; }
+
+  /* Żółty, lekko zaokrąglony kwadrat */
+  .stworz {
+    position: absolute;
+    top: calc(100% + 2vh);
+    left: 50%;
+    translate: -50% 0;
+    padding: 12px 52px;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: #2b1d00;
+    background: linear-gradient(#ffe94d, #ffc400);
+    border: 3px solid #fff3a6;
+    border-radius: 14px;
+    box-shadow: 0 6px 0 #a87400, 0 0 25px rgba(255,210,40,.7);
+  }
+
+  /* ===== OKNA I EKRANY ===== */
+  .ekran {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    overflow-y: auto;
+    padding: 20px;
+    background: rgba(3,8,30,.88);
+    color: #fff;
+    text-align: center;
+  }
+  .ekran.aktywny { display: flex; animation: pojaw .35s ease-out; }
+  @keyframes pojaw { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+
+  .srodek { margin: auto; width: min(800px, 100%); }
+  h2 {
+    font-weight: 400;
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: #ffe259;
+    text-shadow: 0 0 20px #ffa751;
+    margin-bottom: 24px;
+  }
+  .okna { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+  .okno {
+    flex: 1 1 260px;
+    max-width: 360px;
+    padding: 30px 20px;
+    border: 3px solid #fff;
+    border-radius: 24px;
+    color: #fff;
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+  }
+  .okno .ikona { display: block; font-size: 4.5rem; margin-bottom: 10px; }
+  .klub  { background: linear-gradient(160deg, #0f9b4c, #064e2a); }
+  .swiat { background: linear-gradient(160deg, #2f6bff, #3b1289); }
+
+  .wroc {
+    margin-top: 28px;
+    padding: 8px 32px;
+    font-size: 1.5rem;
+    color: #fff;
+    border: 3px solid #fff;
+    border-radius: 14px;
+    background: rgba(255,255,255,.12);
+  }
+
+  .wkrotce {
+    padding: 30px 20px;
+    border: 3px dashed rgba(255,255,255,.45);
+    border-radius: 24px;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    letter-spacing: 2px;
+    line-height: 1.5;
+  }
+
+  #dzwiek {
+    position: fixed;
+    left: 12px;
+    bottom: 10px;
+    z-index: 5;
+    width: 46px;
+    height: 46px;
+    font-size: 1.4rem;
+    border: 2px solid #fff;
+    border-radius: 12px;
+    background: rgba(0,0,0,.5);
+  }
+
   .team {
     position: fixed;
     right: 14px;
     bottom: 10px;
-    z-index: 3;
+    z-index: 5;
     font-size: 1.1rem;
     letter-spacing: 2px;
     color: #fff;
     text-shadow: 0 0 8px #00e5ff, 0 0 20px #00e5ff;
+    pointer-events: none;
   }
-
-  h1 { text-transform: uppercase; }
 
   /* Telefon w pionie */
   @media (orientation: portrait) {
@@ -200,19 +294,177 @@
   <canvas id="trybuny"></canvas>
   <div class="boisko"></div>
 
+  <!-- ===== EKRAN GŁÓWNY ===== -->
   <div class="tytul">
     <h1>
       <span>Football League</span>
       <span class="maly">Simulator</span>
     </h1>
     <div class="gwiazdki">★★★</div>
+    <button class="stworz" data-ekran="wybor">CREATE</button>
   </div>
 
   <canvas id="gra"></canvas>
 
+  <!-- ===== 2 OKNA DO WYBORU ===== -->
+  <div class="ekran" id="wybor">
+    <div class="srodek">
+      <h2>🎮 What do you want to create? 🎮</h2>
+      <div class="okna">
+        <button class="okno klub" data-ekran="liga">
+          <span class="ikona">🏟️</span>
+          Create Club League ⚽
+        </button>
+        <button class="okno swiat" data-ekran="turniej">
+          <span class="ikona">🌍</span>
+          Create World Tournament 🏆
+        </button>
+      </div>
+      <button class="wroc" data-ekran="">⬅️ Back</button>
+    </div>
+  </div>
+
+  <!-- ===== LIGA KLUBOWA ===== -->
+  <div class="ekran" id="liga">
+    <div class="srodek">
+      <h2>🏟️ Club League ⚽</h2>
+      <!-- TUTAJ później dodamy wybór krajów ligowych -->
+      <div class="wkrotce">🌍 League countries 🌍<br>🚧 Coming soon! 🚧</div>
+      <button class="wroc" data-ekran="wybor">⬅️ Back</button>
+    </div>
+  </div>
+
+  <!-- ===== TURNIEJ ŚWIATOWY ===== -->
+  <div class="ekran" id="turniej">
+    <div class="srodek">
+      <h2>🌍 World Tournament 🏆</h2>
+      <div class="wkrotce">🔒 This mode is locked 🔒<br>⏳ Wait for the next update! 🔥</div>
+      <button class="wroc" data-ekran="wybor">⬅️ Back</button>
+    </div>
+  </div>
+
+  <button id="dzwiek" aria-label="Sound on or off">🔊</button>
   <div class="team">KsaBaXTEAM</div>
 
 <script>
+  // ===== PRZEŁĄCZANIE EKRANÓW =====
+  function pokazEkran(nazwa) {
+    document.querySelectorAll('.ekran').forEach(e => e.classList.toggle('aktywny', e.id === nazwa));
+  }
+  document.querySelectorAll('[data-ekran]').forEach(przycisk => {
+    przycisk.addEventListener('click', () => pokazEkran(przycisk.dataset.ekran));
+  });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') pokazEkran(''); });
+
+  // ===== PRZYŚPIEWKI KIBICÓW =====
+  const GLOSNOSC = 0.35; // od 0 (cisza) do 1 (głośno)
+  const przyciskDzwieku = document.getElementById('dzwiek');
+  let audio = null, glosnik, szum, wyciszone = false;
+
+  function zrodloSzumu() {
+    const s = audio.createBufferSource();
+    s.buffer = szum;
+    s.loop = true;
+    return s;
+  }
+
+  function filtr(czestotliwosc, q) {
+    const f = audio.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = czestotliwosc;
+    f.Q.value = q;
+    return f;
+  }
+
+  function startDzwiek() {
+    if (audio) { audio.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audio = new AC();
+    audio.resume();
+
+    glosnik = audio.createGain();
+    glosnik.gain.value = GLOSNOSC;
+    glosnik.connect(audio.destination);
+
+    // szum tłumu na stadionie
+    szum = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+    const dane = szum.getChannelData(0);
+    for (let i = 0; i < dane.length; i++) dane[i] = Math.random() * 2 - 1;
+
+    const tlum = zrodloSzumu();
+    const glosTlumu = audio.createGain();
+    glosTlumu.gain.value = 0.18;
+    const fala = audio.createOscillator();
+    const silaFali = audio.createGain();
+    fala.frequency.value = 0.15;
+    silaFali.gain.value = 0.07;
+    fala.connect(silaFali).connect(glosTlumu.gain);
+    tlum.connect(filtr(600, 0.6)).connect(glosTlumu).connect(glosnik);
+    tlum.start();
+    fala.start();
+
+    spiewaj();
+  }
+
+  // wiele lekko rozstrojonych głosów = śpiewający tłum
+  function nuta(wysokosc, start, dlugosc) {
+    const f = filtr(700, 0.8);
+    f.connect(glosnik);
+    for (let i = 0; i < 8; i++) {
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      const s = start + Math.random() * 0.07;
+      o.type = 'sawtooth';
+      o.frequency.value = wysokosc * (1 + (Math.random() - 0.5) * 0.03);
+      g.gain.setValueAtTime(0, s);
+      g.gain.linearRampToValueAtTime(0.035, s + 0.08);
+      g.gain.setValueAtTime(0.035, s + dlugosc * 0.7);
+      g.gain.linearRampToValueAtTime(0, s + dlugosc);
+      o.connect(g).connect(f);
+      o.start(s);
+      o.stop(s + dlugosc);
+    }
+  }
+
+  function klasniecie(start) {
+    const s = zrodloSzumu();
+    const g = audio.createGain();
+    g.gain.setValueAtTime(0.35, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
+    s.connect(filtr(1500, 1)).connect(g).connect(glosnik);
+    s.start(start);
+    s.stop(start + 0.1);
+  }
+
+  function spiewaj() {
+    if (audio.state === 'running' && !document.hidden) {
+      const t = audio.currentTime + 0.1;
+      // [wysokość, kiedy, jak długo]
+      [[220, 0, .4], [262, .5, .4], [294, 1, .9],
+       [262, 2, .4], [247, 2.5, .4], [220, 3, .9]]
+        .forEach(([w, kiedy, ile]) => nuta(w, t + kiedy, ile));
+      [4.2, 4.7, 5.2, 5.45, 5.7].forEach(kiedy => klasniecie(t + kiedy));
+    }
+    setTimeout(spiewaj, 7500);
+  }
+
+  // przeglądarka pozwala na dźwięk dopiero po kliknięciu
+  ['click', 'touchend', 'keydown'].forEach(typ => {
+    window.addEventListener(typ, e => {
+      if (e.target !== przyciskDzwieku && !wyciszone) startDzwiek();
+    });
+  });
+
+  przyciskDzwieku.addEventListener('click', () => {
+    if (!audio) { wyciszone = false; startDzwiek(); return; }
+    wyciszone = !wyciszone;
+    glosnik.gain.value = wyciszone ? 0 : GLOSNOSC;
+    if (!wyciszone) audio.resume();
+    przyciskDzwieku.textContent = wyciszone ? '🔇' : '🔊';
+  });
+
+  // ===== PIŁKI =====
   const canvas = document.getElementById('gra');
   const ctx = canvas.getContext('2d');
   let W, H;
