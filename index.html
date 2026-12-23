@@ -15,15 +15,15 @@
     font-family: 'Bebas Neue', Impact, sans-serif;
     background: linear-gradient(-45deg, #050b2e, #2a0a5e, #004e64, #06210f);
     background-size: 400% 400%;
-    animation: tlo 18s ease infinite;
+    animation: background 18s ease infinite;
   }
-  @keyframes tlo {
+  @keyframes background {
     0%, 100% { background-position: 0% 50%; }
     50%      { background-position: 100% 50%; }
   }
 
-  /* Reflektory stadionowe */
-  .reflektor {
+  /* Stadium floodlights */
+  .floodlight {
     position: fixed;
     top: -20vh;
     width: 28vw;
@@ -34,13 +34,13 @@
     filter: blur(8px);
     pointer-events: none;
   }
-  .lewy  { left: -2vw;  animation: swiecL 7s ease-in-out infinite alternate; }
-  .prawy { right: -2vw; animation: swiecP 9s ease-in-out infinite alternate; }
-  @keyframes swiecL { from { transform: rotate(-10deg); } to { transform: rotate(-38deg); } }
-  @keyframes swiecP { from { transform: rotate(10deg); }  to { transform: rotate(38deg); } }
+  .left  { left: -2vw;  animation: shineLeft 7s ease-in-out infinite alternate; }
+  .right { right: -2vw; animation: shineRight 9s ease-in-out infinite alternate; }
+  @keyframes shineLeft  { from { transform: rotate(-10deg); } to { transform: rotate(-38deg); } }
+  @keyframes shineRight { from { transform: rotate(10deg); }  to { transform: rotate(38deg); } }
 
-  /* Murawa w perspektywie */
-  .boisko {
+  /* Pitch in perspective */
+  .pitch {
     position: fixed;
     bottom: 0;
     left: -25%;
@@ -52,7 +52,7 @@
     border-top: 4px solid rgba(255,255,255,.7);
     pointer-events: none;
   }
-  .boisko::before {
+  .pitch::before {
     content: "";
     position: absolute;
     left: 50%;
@@ -63,7 +63,7 @@
     border-radius: 50%;
     transform: translate(-50%, -50%);
   }
-  .boisko::after {
+  .pitch::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -73,12 +73,12 @@
     background: rgba(255,255,255,.6);
   }
 
-  /* pointer-events: none, żeby dało się klikać przyciski */
-  #gra { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
-  #trybuny { position: fixed; left: 0; pointer-events: none; }
+  /* pointer-events: none lets you click the buttons */
+  #game { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  #stands { position: fixed; left: 0; pointer-events: none; }
 
-  /* Tło za napisem */
-  .promienie {
+  /* Background behind the title */
+  .rays {
     position: fixed;
     left: 50%;
     top: 36%;
@@ -88,12 +88,12 @@
     background: repeating-conic-gradient(rgba(255,215,110,.13) 0 7deg, transparent 7deg 18deg);
     -webkit-mask-image: radial-gradient(circle, #000 5%, transparent 48%);
     mask-image: radial-gradient(circle, #000 5%, transparent 48%);
-    animation: obrot 60s linear infinite;
+    animation: spin 60s linear infinite;
     pointer-events: none;
   }
-  @keyframes obrot { to { transform: rotate(360deg); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-  .poswiata {
+  .glow {
     position: fixed;
     left: 50%;
     top: 36%;
@@ -101,31 +101,31 @@
     height: 55vh;
     transform: translate(-50%, -50%);
     background: radial-gradient(closest-side, rgba(255,150,40,.4), rgba(190,50,220,.25) 50%, transparent);
-    animation: puls 3.5s ease-in-out infinite alternate;
+    animation: pulse 3.5s ease-in-out infinite alternate;
     pointer-events: none;
   }
-  @keyframes puls { from { opacity: .6; } to { opacity: 1; } }
+  @keyframes pulse { from { opacity: .6; } to { opacity: 1; } }
 
-  .gwiazda {
+  .sky-star {
     position: fixed;
     width: 4px;
     height: 4px;
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 0 8px 2px #9fe8ff;
-    animation: migaj 2.5s ease-in-out infinite;
+    animation: twinkle 2.5s ease-in-out infinite;
     pointer-events: none;
   }
-  @keyframes migaj { 0%, 100% { opacity: .1; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.2); } }
+  @keyframes twinkle { 0%, 100% { opacity: .1; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.2); } }
 
-  .gwiazdki {
+  .stars {
     margin-top: 14px;
     font-size: clamp(1.4rem, 3.5vw, 2.6rem);
     color: #ffe259;
     letter-spacing: 14px;
     text-shadow: 0 0 15px #ffa751;
   }
-  .gwiazdki::before, .gwiazdki::after {
+  .stars::before, .stars::after {
     content: "";
     display: inline-block;
     width: 18vw;
@@ -135,7 +135,7 @@
     background: linear-gradient(90deg, transparent, #ffe259, transparent);
   }
 
-  .tytul {
+  .title {
     position: fixed;
     top: 36%;
     left: 50%;
@@ -151,7 +151,7 @@
     line-height: .95;
     letter-spacing: 4px;
     text-transform: uppercase;
-    animation: unoszenie 4s ease-in-out infinite;
+    animation: float 4s ease-in-out infinite;
   }
   h1 span {
     padding-bottom: .14em;
@@ -163,13 +163,13 @@
     background-clip: text;
     color: transparent;
     filter: drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 25px rgba(255,190,60,.55));
-    animation: polysk 4s linear infinite;
+    animation: shimmer 4s linear infinite;
   }
-  h1 span.maly { font-size: .65em; }
-  @keyframes polysk    { to { background-position: 200% center; } }
-  @keyframes unoszenie { 50% { transform: translateY(-12px); } }
+  h1 span.small { font-size: .65em; }
+  @keyframes shimmer { to { background-position: 200% center; } }
+  @keyframes float   { 50% { transform: translateY(-12px); } }
 
-  /* ===== PRZYCISKI ===== */
+  /* ===== BUTTONS ===== */
   button {
     font-family: inherit;
     letter-spacing: 2px;
@@ -179,8 +179,8 @@
   button:hover, button:focus-visible { scale: 1.07; }
   button:active { scale: .96; }
 
-  /* Żółty, lekko zaokrąglony kwadrat */
-  .stworz {
+  /* Yellow, slightly rounded button */
+  .create {
     position: absolute;
     top: calc(100% + 2vh);
     left: 50%;
@@ -194,8 +194,8 @@
     box-shadow: 0 6px 0 #a87400, 0 0 25px rgba(255,210,40,.7);
   }
 
-  /* ===== OKNA I EKRANY ===== */
-  .ekran {
+  /* ===== WINDOWS AND SCREENS ===== */
+  .screen {
     display: none;
     position: fixed;
     inset: 0;
@@ -206,10 +206,10 @@
     color: #fff;
     text-align: center;
   }
-  .ekran.aktywny { display: flex; animation: pojaw .35s ease-out; }
-  @keyframes pojaw { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+  .screen.active { display: flex; animation: appear .35s ease-out; }
+  @keyframes appear { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
 
-  .srodek { margin: auto; width: min(800px, 100%); }
+  .content { margin: auto; width: min(800px, 100%); }
   h2 {
     font-weight: 400;
     font-size: clamp(2rem, 6vw, 4rem);
@@ -217,8 +217,8 @@
     text-shadow: 0 0 20px #ffa751;
     margin-bottom: 24px;
   }
-  .okna { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
-  .okno {
+  .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+  .card {
     flex: 1 1 260px;
     max-width: 360px;
     padding: 30px 20px;
@@ -227,11 +227,11 @@
     color: #fff;
     font-size: clamp(1.7rem, 4vw, 2.4rem);
   }
-  .okno .ikona { display: block; font-size: 4.5rem; margin-bottom: 10px; }
-  .klub  { background: linear-gradient(160deg, #0f9b4c, #064e2a); }
-  .swiat { background: linear-gradient(160deg, #2f6bff, #3b1289); }
+  .card .icon { display: block; font-size: 4.5rem; margin-bottom: 10px; }
+  .club  { background: linear-gradient(160deg, #0f9b4c, #064e2a); }
+  .world { background: linear-gradient(160deg, #2f6bff, #3b1289); }
 
-  .wroc {
+  .back {
     margin-top: 28px;
     padding: 8px 32px;
     font-size: 1.5rem;
@@ -241,7 +241,7 @@
     background: rgba(255,255,255,.12);
   }
 
-  .wkrotce {
+  .soon {
     padding: 30px 20px;
     border: 3px dashed rgba(255,255,255,.45);
     border-radius: 24px;
@@ -250,7 +250,7 @@
     line-height: 1.5;
   }
 
-  #dzwiek {
+  #sound {
     position: fixed;
     left: 12px;
     bottom: 10px;
@@ -275,10 +275,10 @@
     pointer-events: none;
   }
 
-  /* Telefon w pionie */
+  /* Phone in portrait mode */
   @media (orientation: portrait) {
     h1 { font-size: 16.5vw; letter-spacing: 2px; line-height: 1; }
-    h1 span.maly { font-size: .6em; }
+    h1 span.small { font-size: .6em; }
     h1 span {
       filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 12px rgba(0,0,0,.8));
     }
@@ -287,189 +287,189 @@
 </head>
 <body>
 
-  <div class="promienie"></div>
-  <div class="poswiata"></div>
-  <div class="reflektor lewy"></div>
-  <div class="reflektor prawy"></div>
-  <canvas id="trybuny"></canvas>
-  <div class="boisko"></div>
+  <div class="rays"></div>
+  <div class="glow"></div>
+  <div class="floodlight left"></div>
+  <div class="floodlight right"></div>
+  <canvas id="stands"></canvas>
+  <div class="pitch"></div>
 
-  <!-- ===== EKRAN GŁÓWNY ===== -->
-  <div class="tytul">
+  <!-- ===== MAIN SCREEN ===== -->
+  <div class="title">
     <h1>
       <span>Football League</span>
-      <span class="maly">Simulator</span>
+      <span class="small">Simulator</span>
     </h1>
-    <div class="gwiazdki">★★★</div>
-    <button class="stworz" data-ekran="wybor">CREATE</button>
+    <div class="stars">★★★</div>
+    <button class="create" data-screen="choice">CREATE</button>
   </div>
 
-  <canvas id="gra"></canvas>
+  <canvas id="game"></canvas>
 
-  <!-- ===== 2 OKNA DO WYBORU ===== -->
-  <div class="ekran" id="wybor">
-    <div class="srodek">
+  <!-- ===== TWO WINDOWS TO CHOOSE FROM ===== -->
+  <div class="screen" id="choice">
+    <div class="content">
       <h2>🎮 What do you want to create? 🎮</h2>
-      <div class="okna">
-        <button class="okno klub" data-ekran="liga">
-          <span class="ikona">🏟️</span>
+      <div class="cards">
+        <button class="card club" data-screen="league">
+          <span class="icon">🏟️</span>
           Create Club League ⚽
         </button>
-        <button class="okno swiat" data-ekran="turniej">
-          <span class="ikona">🌍</span>
+        <button class="card world" data-screen="tournament">
+          <span class="icon">🌍</span>
           Create World Tournament 🏆
         </button>
       </div>
-      <button class="wroc" data-ekran="">⬅️ Back</button>
+      <button class="back" data-screen="">⬅️ Back</button>
     </div>
   </div>
 
-  <!-- ===== LIGA KLUBOWA ===== -->
-  <div class="ekran" id="liga">
-    <div class="srodek">
+  <!-- ===== CLUB LEAGUE ===== -->
+  <div class="screen" id="league">
+    <div class="content">
       <h2>🏟️ Club League ⚽</h2>
-      <!-- TUTAJ później dodamy wybór krajów ligowych -->
-      <div class="wkrotce">🌍 League countries 🌍<br>🚧 Coming soon! 🚧</div>
-      <button class="wroc" data-ekran="wybor">⬅️ Back</button>
+      <!-- League country selection will be added here later -->
+      <div class="soon">🌍 League countries 🌍<br>🚧 Coming soon! 🚧</div>
+      <button class="back" data-screen="choice">⬅️ Back</button>
     </div>
   </div>
 
-  <!-- ===== TURNIEJ ŚWIATOWY ===== -->
-  <div class="ekran" id="turniej">
-    <div class="srodek">
+  <!-- ===== WORLD TOURNAMENT ===== -->
+  <div class="screen" id="tournament">
+    <div class="content">
       <h2>🌍 World Tournament 🏆</h2>
-      <div class="wkrotce">🔒 This mode is locked 🔒<br>⏳ Wait for the next update! 🔥</div>
-      <button class="wroc" data-ekran="wybor">⬅️ Back</button>
+      <div class="soon">🔒 This mode is locked 🔒<br>⏳ Wait for the next update! 🔥</div>
+      <button class="back" data-screen="choice">⬅️ Back</button>
     </div>
   </div>
 
-  <button id="dzwiek" aria-label="Sound on or off">🔊</button>
+  <button id="sound" aria-label="Sound on or off">🔊</button>
   <div class="team">KsaBaXTEAM</div>
 
 <script>
-  // ===== PRZEŁĄCZANIE EKRANÓW =====
-  function pokazEkran(nazwa) {
-    document.querySelectorAll('.ekran').forEach(e => e.classList.toggle('aktywny', e.id === nazwa));
+  // ===== SWITCHING SCREENS =====
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === name));
   }
-  document.querySelectorAll('[data-ekran]').forEach(przycisk => {
-    przycisk.addEventListener('click', () => pokazEkran(przycisk.dataset.ekran));
+  document.querySelectorAll('[data-screen]').forEach(button => {
+    button.addEventListener('click', () => showScreen(button.dataset.screen));
   });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') pokazEkran(''); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') showScreen(''); });
 
-  // ===== PRZYŚPIEWKI KIBICÓW =====
-  const GLOSNOSC = 0.35; // od 0 (cisza) do 1 (głośno)
-  const przyciskDzwieku = document.getElementById('dzwiek');
-  let audio = null, glosnik, szum, wyciszone = false;
+  // ===== FAN CHANTS =====
+  const VOLUME = 0.35; // from 0 (silent) to 1 (loud)
+  const soundButton = document.getElementById('sound');
+  let audio = null, output, noise, muted = false;
 
-  function zrodloSzumu() {
-    const s = audio.createBufferSource();
-    s.buffer = szum;
-    s.loop = true;
-    return s;
+  function noiseSource() {
+    const source = audio.createBufferSource();
+    source.buffer = noise;
+    source.loop = true;
+    return source;
   }
 
-  function filtr(czestotliwosc, q) {
-    const f = audio.createBiquadFilter();
-    f.type = 'bandpass';
-    f.frequency.value = czestotliwosc;
-    f.Q.value = q;
-    return f;
+  function makeFilter(frequency, q) {
+    const filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = frequency;
+    filter.Q.value = q;
+    return filter;
   }
 
-  function startDzwiek() {
+  function startSound() {
     if (audio) { audio.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    audio = new AC();
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!AudioEngine) return;
+    audio = new AudioEngine();
     audio.resume();
 
-    glosnik = audio.createGain();
-    glosnik.gain.value = GLOSNOSC;
-    glosnik.connect(audio.destination);
+    output = audio.createGain();
+    output.gain.value = VOLUME;
+    output.connect(audio.destination);
 
-    // szum tłumu na stadionie
-    szum = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
-    const dane = szum.getChannelData(0);
-    for (let i = 0; i < dane.length; i++) dane[i] = Math.random() * 2 - 1;
+    // stadium crowd noise
+    noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
-    const tlum = zrodloSzumu();
-    const glosTlumu = audio.createGain();
-    glosTlumu.gain.value = 0.18;
-    const fala = audio.createOscillator();
-    const silaFali = audio.createGain();
-    fala.frequency.value = 0.15;
-    silaFali.gain.value = 0.07;
-    fala.connect(silaFali).connect(glosTlumu.gain);
-    tlum.connect(filtr(600, 0.6)).connect(glosTlumu).connect(glosnik);
-    tlum.start();
-    fala.start();
+    const crowd = noiseSource();
+    const crowdVolume = audio.createGain();
+    crowdVolume.gain.value = 0.18;
+    const wave = audio.createOscillator();
+    const waveStrength = audio.createGain();
+    wave.frequency.value = 0.15;
+    waveStrength.gain.value = 0.07;
+    wave.connect(waveStrength).connect(crowdVolume.gain);
+    crowd.connect(makeFilter(600, 0.6)).connect(crowdVolume).connect(output);
+    crowd.start();
+    wave.start();
 
-    spiewaj();
+    sing();
   }
 
-  // wiele lekko rozstrojonych głosów = śpiewający tłum
-  function nuta(wysokosc, start, dlugosc) {
-    const f = filtr(700, 0.8);
-    f.connect(glosnik);
+  // many slightly detuned voices = a singing crowd
+  function note(pitch, start, length) {
+    const filter = makeFilter(700, 0.8);
+    filter.connect(output);
     for (let i = 0; i < 8; i++) {
-      const o = audio.createOscillator();
-      const g = audio.createGain();
-      const s = start + Math.random() * 0.07;
-      o.type = 'sawtooth';
-      o.frequency.value = wysokosc * (1 + (Math.random() - 0.5) * 0.03);
-      g.gain.setValueAtTime(0, s);
-      g.gain.linearRampToValueAtTime(0.035, s + 0.08);
-      g.gain.setValueAtTime(0.035, s + dlugosc * 0.7);
-      g.gain.linearRampToValueAtTime(0, s + dlugosc);
-      o.connect(g).connect(f);
-      o.start(s);
-      o.stop(s + dlugosc);
+      const voice = audio.createOscillator();
+      const gain = audio.createGain();
+      const begin = start + Math.random() * 0.07;
+      voice.type = 'sawtooth';
+      voice.frequency.value = pitch * (1 + (Math.random() - 0.5) * 0.03);
+      gain.gain.setValueAtTime(0, begin);
+      gain.gain.linearRampToValueAtTime(0.035, begin + 0.08);
+      gain.gain.setValueAtTime(0.035, begin + length * 0.7);
+      gain.gain.linearRampToValueAtTime(0, begin + length);
+      voice.connect(gain).connect(filter);
+      voice.start(begin);
+      voice.stop(begin + length);
     }
   }
 
-  function klasniecie(start) {
-    const s = zrodloSzumu();
-    const g = audio.createGain();
-    g.gain.setValueAtTime(0.35, start);
-    g.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
-    s.connect(filtr(1500, 1)).connect(g).connect(glosnik);
-    s.start(start);
-    s.stop(start + 0.1);
+  function clap(start) {
+    const source = noiseSource();
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0.35, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
+    source.connect(makeFilter(1500, 1)).connect(gain).connect(output);
+    source.start(start);
+    source.stop(start + 0.1);
   }
 
-  function spiewaj() {
+  function sing() {
     if (audio.state === 'running' && !document.hidden) {
-      const t = audio.currentTime + 0.1;
-      // [wysokość, kiedy, jak długo]
+      const now = audio.currentTime + 0.1;
+      // [pitch, when, how long]
       [[220, 0, .4], [262, .5, .4], [294, 1, .9],
        [262, 2, .4], [247, 2.5, .4], [220, 3, .9]]
-        .forEach(([w, kiedy, ile]) => nuta(w, t + kiedy, ile));
-      [4.2, 4.7, 5.2, 5.45, 5.7].forEach(kiedy => klasniecie(t + kiedy));
+        .forEach(([pitch, when, length]) => note(pitch, now + when, length));
+      [4.2, 4.7, 5.2, 5.45, 5.7].forEach(when => clap(now + when));
     }
-    setTimeout(spiewaj, 7500);
+    setTimeout(sing, 7500);
   }
 
-  // przeglądarka pozwala na dźwięk dopiero po kliknięciu
-  ['click', 'touchend', 'keydown'].forEach(typ => {
-    window.addEventListener(typ, e => {
-      if (e.target !== przyciskDzwieku && !wyciszone) startDzwiek();
+  // browsers only allow sound after a click
+  ['click', 'touchend', 'keydown'].forEach(type => {
+    window.addEventListener(type, e => {
+      if (e.target !== soundButton && !muted) startSound();
     });
   });
 
-  przyciskDzwieku.addEventListener('click', () => {
-    if (!audio) { wyciszone = false; startDzwiek(); return; }
-    wyciszone = !wyciszone;
-    glosnik.gain.value = wyciszone ? 0 : GLOSNOSC;
-    if (!wyciszone) audio.resume();
-    przyciskDzwieku.textContent = wyciszone ? '🔇' : '🔊';
+  soundButton.addEventListener('click', () => {
+    if (!audio) { muted = false; startSound(); return; }
+    muted = !muted;
+    output.gain.value = muted ? 0 : VOLUME;
+    if (!muted) audio.resume();
+    soundButton.textContent = muted ? '🔇' : '🔊';
   });
 
-  // ===== PIŁKI =====
-  const canvas = document.getElementById('gra');
+  // ===== BALLS =====
+  const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   let W, H;
 
-  function rozmiar() {
+  function resize() {
     const dpr = window.devicePixelRatio || 1;
     W = window.innerWidth;
     H = window.innerHeight;
@@ -479,61 +479,61 @@
     canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  window.addEventListener('resize', rozmiar);
-  rozmiar();
+  window.addEventListener('resize', resize);
+  resize();
 
-  // ===== USTAWIENIA (możesz zmieniać) =====
-  const GRAWITACJA = 0.18;    // jak szybko spadają
-  const SILA_ODBICIA = 9;     // jak mocno odbija je myszka
-  const MAX_PILEK = 12;
-  const CO_ILE = [700, 2000]; // nowa piłka co 0,7 - 2 sekundy
+  // ===== SETTINGS (you can change them) =====
+  const GRAVITY = 0.18;            // how fast the balls fall
+  const BOUNCE_POWER = 9;          // how hard the mouse hits them
+  const MAX_BALLS = 12;
+  const SPAWN_DELAY = [700, 2000]; // new ball every 0.7 - 2 seconds
 
-  const mysz = { x: -999, y: -999 };
-  window.addEventListener('pointermove', e => { mysz.x = e.clientX; mysz.y = e.clientY; });
-  window.addEventListener('pointerdown', e => { mysz.x = e.clientX; mysz.y = e.clientY; });
-  window.addEventListener('pointerup', e => { if (e.pointerType === 'touch') mysz.x = mysz.y = -999; });
-  document.addEventListener('pointerleave', () => { mysz.x = mysz.y = -999; });
+  const mouse = { x: -999, y: -999 };
+  window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('pointerdown', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('pointerup', e => { if (e.pointerType === 'touch') mouse.x = mouse.y = -999; });
+  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
 
-  const pilki = [];
+  const balls = [];
 
-  function nowaPilka() {
-    if (pilki.length >= MAX_PILEK || document.hidden) return;
+  function newBall() {
+    if (balls.length >= MAX_BALLS || document.hidden) return;
     const r = 20 + Math.random() * 18;
-    pilki.push({
+    balls.push({
       x: r + Math.random() * (W - 2 * r),
       y: -r,
       vx: (Math.random() - 0.5) * 3,
       vy: Math.random() * 2,
       r: r,
-      kat: Math.random() * Math.PI * 2,
-      odbicia: 0
+      angle: Math.random() * Math.PI * 2,
+      bounces: 0
     });
   }
 
-  function planuj() {
-    nowaPilka();
-    setTimeout(planuj, CO_ILE[0] + Math.random() * (CO_ILE[1] - CO_ILE[0]));
+  function scheduleBall() {
+    newBall();
+    setTimeout(scheduleBall, SPAWN_DELAY[0] + Math.random() * (SPAWN_DELAY[1] - SPAWN_DELAY[0]));
   }
-  planuj();
+  scheduleBall();
 
-  function pieciokat(x, y, r, obrot) {
+  function pentagon(x, y, r, rotation) {
     ctx.beginPath();
     for (let i = 0; i < 5; i++) {
-      const a = obrot + i * Math.PI * 2 / 5;
+      const a = rotation + i * Math.PI * 2 / 5;
       ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
     }
     ctx.closePath();
     ctx.fill();
   }
 
-  function rysuj(p) {
+  function drawBall(ball) {
     ctx.save();
-    ctx.translate(p.x, p.y);
+    ctx.translate(ball.x, ball.y);
 
     ctx.save();
-    ctx.rotate(p.kat);
+    ctx.rotate(ball.angle);
     ctx.beginPath();
-    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    ctx.arc(0, 0, ball.r, 0, Math.PI * 2);
     ctx.fillStyle = '#fff';
     ctx.fill();
     ctx.clip();
@@ -541,184 +541,184 @@
     ctx.fillStyle = '#161616';
     ctx.strokeStyle = '#555';
     ctx.lineWidth = 1.5;
-    pieciokat(0, 0, p.r * 0.36, -Math.PI / 2);
+    pentagon(0, 0, ball.r * 0.36, -Math.PI / 2);
     for (let i = 0; i < 5; i++) {
       const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * p.r * 0.36, Math.sin(a) * p.r * 0.36);
-      ctx.lineTo(Math.cos(a) * p.r * 0.72, Math.sin(a) * p.r * 0.72);
+      ctx.moveTo(Math.cos(a) * ball.r * 0.36, Math.sin(a) * ball.r * 0.36);
+      ctx.lineTo(Math.cos(a) * ball.r * 0.72, Math.sin(a) * ball.r * 0.72);
       ctx.stroke();
-      pieciokat(Math.cos(a) * p.r, Math.sin(a) * p.r, p.r * 0.32, a + Math.PI);
+      pentagon(Math.cos(a) * ball.r, Math.sin(a) * ball.r, ball.r * 0.32, a + Math.PI);
     }
     ctx.restore();
 
-    // cieniowanie (efekt 3D)
-    const g = ctx.createRadialGradient(-p.r * 0.35, -p.r * 0.35, p.r * 0.1, 0, 0, p.r);
-    g.addColorStop(0, 'rgba(255,255,255,.35)');
-    g.addColorStop(1, 'rgba(0,0,0,.45)');
-    ctx.fillStyle = g;
+    // shading (3D effect)
+    const shade = ctx.createRadialGradient(-ball.r * 0.35, -ball.r * 0.35, ball.r * 0.1, 0, 0, ball.r);
+    shade.addColorStop(0, 'rgba(255,255,255,.35)');
+    shade.addColorStop(1, 'rgba(0,0,0,.45)');
+    ctx.fillStyle = shade;
     ctx.beginPath();
-    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    ctx.arc(0, 0, ball.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
-  let ostatni = performance.now();
+  let last = performance.now();
 
-  function petla(teraz) {
-    // taka sama prędkość na monitorach 60 Hz i 144 Hz
-    const dt = Math.min((teraz - ostatni) / 16.67, 3);
-    ostatni = teraz;
+  function loop(time) {
+    // same speed on 60 Hz and 144 Hz monitors
+    const dt = Math.min((time - last) / 16.67, 3);
+    last = time;
     ctx.clearRect(0, 0, W, H);
 
-    for (let i = pilki.length - 1; i >= 0; i--) {
-      const p = pilki[i];
+    for (let i = balls.length - 1; i >= 0; i--) {
+      const ball = balls[i];
 
-      p.vy += GRAWITACJA * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.kat += p.vx / p.r * dt;
+      ball.vy += GRAVITY * dt;
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      ball.angle += ball.vx / ball.r * dt;
 
-      // odbicie od myszki
-      const dx = p.x - mysz.x;
-      const dy = p.y - mysz.y;
-      const odl = Math.hypot(dx, dy);
-      if (odl < p.r + 8) {
-        const nx = odl ? dx / odl : 0;
-        const ny = odl ? dy / odl : -1;
-        p.vx = nx * SILA_ODBICIA;
-        p.vy = ny * SILA_ODBICIA - 3;
-        p.x = mysz.x + nx * (p.r + 9);
-        p.y = mysz.y + ny * (p.r + 9);
-        p.odbicia = 0;
+      // bounce off the mouse
+      const dx = ball.x - mouse.x;
+      const dy = ball.y - mouse.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < ball.r + 8) {
+        const nx = distance ? dx / distance : 0;
+        const ny = distance ? dy / distance : -1;
+        ball.vx = nx * BOUNCE_POWER;
+        ball.vy = ny * BOUNCE_POWER - 3;
+        ball.x = mouse.x + nx * (ball.r + 9);
+        ball.y = mouse.y + ny * (ball.r + 9);
+        ball.bounces = 0;
       }
 
-      // ściany
-      if (p.x < p.r)     { p.x = p.r;     p.vx = Math.abs(p.vx) * 0.85; }
-      if (p.x > W - p.r) { p.x = W - p.r; p.vx = -Math.abs(p.vx) * 0.85; }
+      // walls
+      if (ball.x < ball.r)     { ball.x = ball.r;     ball.vx = Math.abs(ball.vx) * 0.85; }
+      if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx) * 0.85; }
 
-      // murawa: dwa odbicia i piłka znika na dole
-      const ziemia = H - p.r - H * 0.04;
-      if (p.y > ziemia && p.vy > 0 && p.odbicia < 2) {
-        p.y = ziemia;
-        p.vy *= -0.6;
-        p.odbicia++;
+      // grass: two bounces, then the ball falls off the bottom
+      const ground = H - ball.r - H * 0.04;
+      if (ball.y > ground && ball.vy > 0 && ball.bounces < 2) {
+        ball.y = ground;
+        ball.vy *= -0.6;
+        ball.bounces++;
       }
 
-      if (p.y > H + p.r) { pilki.splice(i, 1); continue; }
-      rysuj(p);
+      if (ball.y > H + ball.r) { balls.splice(i, 1); continue; }
+      drawBall(ball);
     }
-    requestAnimationFrame(petla);
+    requestAnimationFrame(loop);
   }
-  requestAnimationFrame(petla);
+  requestAnimationFrame(loop);
 
-  // ===== GWIAZDKI NA NIEBIE =====
+  // ===== STARS IN THE SKY =====
   for (let i = 0; i < 45; i++) {
-    const g = document.createElement('div');
-    g.className = 'gwiazda';
-    g.style.left = Math.random() * 100 + 'vw';
-    g.style.top = Math.random() * 60 + 'vh';
-    g.style.animationDelay = -Math.random() * 2.5 + 's';
-    document.body.prepend(g);
+    const star = document.createElement('div');
+    star.className = 'sky-star';
+    star.style.left = Math.random() * 100 + 'vw';
+    star.style.top = Math.random() * 60 + 'vh';
+    star.style.animationDelay = -Math.random() * 2.5 + 's';
+    document.body.prepend(star);
   }
 
-  // ===== TRYBUNY I KIBICE =====
-  const tr = document.getElementById('trybuny');
-  const t = tr.getContext('2d');
-  const boisko = document.querySelector('.boisko');
-  const KOSZULKI = ['#ff3b3b', '#2f8cff', '#ffd23f', '#ffffff', '#b14dff', '#ff8a1f', '#22d3a6'];
-  const SKORA = ['#ffdbac', '#f1c27d', '#c68642', '#8d5524'];
-  const losuj = tab => tab[Math.floor(Math.random() * tab.length)];
-  const RZEDY = 5;
-  let kibice = [], TW, TH;
+  // ===== STANDS AND FANS =====
+  const stands = document.getElementById('stands');
+  const sctx = stands.getContext('2d');
+  const pitch = document.querySelector('.pitch');
+  const SHIRTS = ['#ff3b3b', '#2f8cff', '#ffd23f', '#ffffff', '#b14dff', '#ff8a1f', '#22d3a6'];
+  const SKIN = ['#ffdbac', '#f1c27d', '#c68642', '#8d5524'];
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  const ROWS = 5;
+  let fans = [], SW, SH;
 
-  function budujTrybuny() {
+  function buildStands() {
     const dpr = window.devicePixelRatio || 1;
-    TW = window.innerWidth;
-    TH = Math.max(110, Math.min(230, window.innerHeight * 0.24));
-    tr.width = TW * dpr;
-    tr.height = TH * dpr;
-    tr.style.width = TW + 'px';
-    tr.style.height = TH + 'px';
-    // trybuny stoją dokładnie na końcu boiska
-    tr.style.top = (boisko.getBoundingClientRect().top - TH + 2) + 'px';
-    t.setTransform(dpr, 0, 0, dpr, 0, 0);
+    SW = window.innerWidth;
+    SH = Math.max(110, Math.min(230, window.innerHeight * 0.24));
+    stands.width = SW * dpr;
+    stands.height = SH * dpr;
+    stands.style.width = SW + 'px';
+    stands.style.height = SH + 'px';
+    // the stands sit exactly at the end of the pitch
+    stands.style.top = (pitch.getBoundingClientRect().top - SH + 2) + 'px';
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    kibice = [];
-    const h = (TH - 22) / RZEDY;
-    for (let rz = 0; rz < RZEDY; rz++) {
-      for (let x = (rz % 2) * 8 + 6; x < TW; x += 17) {
-        kibice.push({
+    fans = [];
+    const h = (SH - 22) / ROWS;
+    for (let row = 0; row < ROWS; row++) {
+      for (let x = (row % 2) * 8 + 6; x < SW; x += 17) {
+        fans.push({
           x: x + Math.random() * 4,
-          y: 22 + h * (rz + 1) - 3,
-          rz: rz,
-          s: Math.min(1.15, h / 30) * (0.85 + rz * 0.05),
-          koszulka: losuj(KOSZULKI),
-          skora: losuj(SKORA),
-          faza: Math.random() * Math.PI * 2,
-          tempo: 0.004 + Math.random() * 0.005
+          y: 22 + h * (row + 1) - 3,
+          row: row,
+          size: Math.min(1.15, h / 30) * (0.85 + row * 0.05),
+          shirt: pick(SHIRTS),
+          skin: pick(SKIN),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.004 + Math.random() * 0.005
         });
       }
     }
   }
-  window.addEventListener('resize', budujTrybuny);
-  budujTrybuny();
+  window.addEventListener('resize', buildStands);
+  buildStands();
 
-  function rysujTrybuny(teraz) {
-    t.clearRect(0, 0, TW, TH);
-    const h = (TH - 22) / RZEDY;
+  function drawStands(time) {
+    sctx.clearRect(0, 0, SW, SH);
+    const h = (SH - 22) / ROWS;
 
-    // dach z lampkami
-    t.fillStyle = '#0b1026';
-    t.fillRect(0, 8, TW, 14);
-    for (let x = 20; x < TW; x += 45) {
-      t.fillStyle = 'rgba(255,250,210,.3)';
-      t.beginPath(); t.arc(x, 15, 7, 0, Math.PI * 2); t.fill();
-      t.fillStyle = '#fffbe0';
-      t.beginPath(); t.arc(x, 15, 3, 0, Math.PI * 2); t.fill();
+    // roof with lamps
+    sctx.fillStyle = '#0b1026';
+    sctx.fillRect(0, 8, SW, 14);
+    for (let x = 20; x < SW; x += 45) {
+      sctx.fillStyle = 'rgba(255,250,210,.3)';
+      sctx.beginPath(); sctx.arc(x, 15, 7, 0, Math.PI * 2); sctx.fill();
+      sctx.fillStyle = '#fffbe0';
+      sctx.beginPath(); sctx.arc(x, 15, 3, 0, Math.PI * 2); sctx.fill();
     }
 
-    let nr = 0;
-    for (let rz = 0; rz < RZEDY; rz++) {
-      // schodek trybuny
-      t.fillStyle = rz % 2 ? '#1c2550' : '#232e61';
-      t.fillRect(0, 22 + h * rz, TW, h);
+    let n = 0;
+    for (let row = 0; row < ROWS; row++) {
+      // stand step
+      sctx.fillStyle = row % 2 ? '#1c2550' : '#232e61';
+      sctx.fillRect(0, 22 + h * row, SW, h);
 
-      while (nr < kibice.length && kibice[nr].rz === rz) {
-        const k = kibice[nr++];
-        const skok = Math.max(0, Math.sin(teraz * k.tempo + k.faza));
-        const s = k.s;
-        const y = k.y - skok * 7 * s;
+      while (n < fans.length && fans[n].row === row) {
+        const fan = fans[n++];
+        const jump = Math.max(0, Math.sin(time * fan.speed + fan.phase));
+        const s = fan.size;
+        const y = fan.y - jump * 7 * s;
 
-        // tułów
-        t.fillStyle = k.koszulka;
-        t.fillRect(k.x - 5 * s, y - 12 * s, 10 * s, 12 * s);
+        // body
+        sctx.fillStyle = fan.shirt;
+        sctx.fillRect(fan.x - 5 * s, y - 12 * s, 10 * s, 12 * s);
 
-        // ręce (w górze podczas skoku)
-        const reka = skok > 0.3 ? -20 : -3;
-        t.strokeStyle = k.skora;
-        t.lineWidth = 2.5 * s;
-        t.beginPath();
-        t.moveTo(k.x - 5 * s, y - 10 * s);
-        t.lineTo(k.x - 9 * s, y + reka * s);
-        t.moveTo(k.x + 5 * s, y - 10 * s);
-        t.lineTo(k.x + 9 * s, y + reka * s);
-        t.stroke();
+        // arms (raised while jumping)
+        const arm = jump > 0.3 ? -20 : -3;
+        sctx.strokeStyle = fan.skin;
+        sctx.lineWidth = 2.5 * s;
+        sctx.beginPath();
+        sctx.moveTo(fan.x - 5 * s, y - 10 * s);
+        sctx.lineTo(fan.x - 9 * s, y + arm * s);
+        sctx.moveTo(fan.x + 5 * s, y - 10 * s);
+        sctx.lineTo(fan.x + 9 * s, y + arm * s);
+        sctx.stroke();
 
-        // głowa
-        t.fillStyle = k.skora;
-        t.beginPath();
-        t.arc(k.x, y - 16 * s, 4.5 * s, 0, Math.PI * 2);
-        t.fill();
+        // head
+        sctx.fillStyle = fan.skin;
+        sctx.beginPath();
+        sctx.arc(fan.x, y - 16 * s, 4.5 * s, 0, Math.PI * 2);
+        sctx.fill();
       }
 
-      // barierka rzędu
-      t.fillStyle = 'rgba(255,255,255,.18)';
-      t.fillRect(0, 22 + h * (rz + 1) - 3, TW, 3);
+      // row barrier
+      sctx.fillStyle = 'rgba(255,255,255,.18)';
+      sctx.fillRect(0, 22 + h * (row + 1) - 3, SW, 3);
     }
-    requestAnimationFrame(rysujTrybuny);
+    requestAnimationFrame(drawStands);
   }
-  requestAnimationFrame(rysujTrybuny);
+  requestAnimationFrame(drawStands);
 </script>
 </body>
 </html>
