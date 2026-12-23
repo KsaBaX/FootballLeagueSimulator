@@ -290,11 +290,6 @@
     border-radius: 8px;
     box-shadow: 0 4px 10px rgba(0,0,0,.5);
   }
-  .england { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2090%2060%22%20width%3D%2290%22%20height%3D%2260%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2290%22%20height%3D%2260%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2239%22%20y%3D%220%22%20width%3D%2212%22%20height%3D%2260%22%20fill%3D%22%23ce1124%22/%3E%3Crect%20x%3D%220%22%20y%3D%2224%22%20width%3D%2290%22%20height%3D%2212%22%20fill%3D%22%23ce1124%22/%3E%3C/svg%3E") center / cover; }
-  .spain { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2090%2060%22%20width%3D%2290%22%20height%3D%2260%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2290%22%20height%3D%2260%22%20fill%3D%22%23aa151b%22/%3E%3Crect%20x%3D%220%22%20y%3D%2215%22%20width%3D%2290%22%20height%3D%2230%22%20fill%3D%22%23f1bf00%22/%3E%3C/svg%3E") center / cover; }
-  .france { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2090%2060%22%20width%3D%2290%22%20height%3D%2260%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2230%22%20height%3D%2260%22%20fill%3D%22%230055a4%22/%3E%3Crect%20x%3D%2230%22%20y%3D%220%22%20width%3D%2230%22%20height%3D%2260%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2260%22%20y%3D%220%22%20width%3D%2230%22%20height%3D%2260%22%20fill%3D%22%23ef4135%22/%3E%3C/svg%3E") center / cover; }
-  .germany { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2090%2060%22%20width%3D%2290%22%20height%3D%2260%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2290%22%20height%3D%2220%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%220%22%20y%3D%2220%22%20width%3D%2290%22%20height%3D%2220%22%20fill%3D%22%23d00%22/%3E%3Crect%20x%3D%220%22%20y%3D%2240%22%20width%3D%2290%22%20height%3D%2220%22%20fill%3D%22%23ffce00%22/%3E%3C/svg%3E") center / cover; }
-  .poland { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2090%2060%22%20width%3D%2290%22%20height%3D%2260%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2290%22%20height%3D%2230%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%220%22%20y%3D%2230%22%20width%3D%2290%22%20height%3D%2230%22%20fill%3D%22%23dc143c%22/%3E%3C/svg%3E") center / cover; }
   .country.selected { color: #2b1d00; background: #ffd400; border-color: #fff3a6; }
 
   #sound {
@@ -482,6 +477,22 @@
     ['germany', 'Germany'], ['poland', 'Poland']
   ];
 
+  // x, y, width, height, color (flag size 96 x 64)
+  const FLAGS = {
+    england: [[0,0,96,64,'#ffffff'], [42,0,12,64,'#ce1124'], [0,26,96,12,'#ce1124']],
+    spain:   [[0,0,96,64,'#aa151b'], [0,16,96,32,'#f1bf00']],
+    france:  [[0,0,32,64,'#0055a4'], [32,0,32,64,'#ffffff'], [64,0,32,64,'#ef4135']],
+    germany: [[0,0,96,22,'#000000'], [0,22,96,21,'#dd0000'], [0,43,96,21,'#ffce00']],
+    poland:  [[0,0,96,32,'#ffffff'], [0,32,96,32,'#dc143c']]
+  };
+  function drawFlag(flagCanvas, name) {
+    const g = flagCanvas.getContext('2d');
+    FLAGS[name].forEach(([x, y, w, h, color]) => {
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+    });
+  }
+
   const leagueSoon = document.querySelector('#league .soon');
   if (leagueSoon) {
     const countryList = document.createElement('div');
@@ -490,7 +501,8 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'country';
-      button.innerHTML = '<span class="flag ' + flag + '"></span>' + name;
+      button.innerHTML = '<canvas class="flag" width="96" height="64"></canvas>' + name;
+      drawFlag(button.querySelector('canvas'), flag);
       button.addEventListener('click', () => {
         document.querySelectorAll('.country').forEach(c => c.classList.remove('selected'));
         button.classList.add('selected');
