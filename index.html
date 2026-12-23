@@ -170,13 +170,24 @@
 
   .team {
     position: fixed;
-    left: 20px;
-    bottom: 16px;
+    right: 14px;
+    bottom: 10px;
     z-index: 3;
-    font-size: 1.8rem;
-    letter-spacing: 3px;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
     color: #fff;
     text-shadow: 0 0 8px #00e5ff, 0 0 20px #00e5ff;
+  }
+
+  h1 { text-transform: uppercase; }
+
+  /* Telefon w pionie */
+  @media (orientation: portrait) {
+    h1 { font-size: 16.5vw; letter-spacing: 2px; line-height: 1; }
+    h1 span.maly { font-size: .6em; }
+    h1 span {
+      filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 12px rgba(0,0,0,.8));
+    }
   }
 </style>
 </head>
