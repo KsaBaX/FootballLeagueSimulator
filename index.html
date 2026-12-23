@@ -552,108 +552,31 @@
     });
   });
 
-  // ===== FAN CHANTS =====
-  const VOLUME = 0.35;
+  // ===== FAN CHANTS (doping.mp3 must be in the same folder as this page) =====
   const soundButton = document.getElementById('sound');
-  let audio = null, output, noise, muted = false;
-
-  function noiseSource() {
-    const source = audio.createBufferSource();
-    source.buffer = noise;
-    source.loop = true;
-    return source;
-  }
-
-  function makeFilter(frequency, q) {
-    const filter = audio.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = frequency;
-    filter.Q.value = q;
-    return filter;
-  }
+  const chant = new Audio('doping.mp3');
+  chant.loop = true;
+  chant.volume = 0.5;
+  let muted = false;
 
   function startSound() {
-    if (audio) { audio.resume(); return; }
-    const AudioEngine = window.AudioContext || window.webkitAudioContext;
-    if (!AudioEngine) return;
-    audio = new AudioEngine();
-    audio.resume();
-
-    output = audio.createGain();
-    output.gain.value = VOLUME;
-    output.connect(audio.destination);
-
-    noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
-    const data = noise.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-
-    const crowd = noiseSource();
-    const crowdVolume = audio.createGain();
-    crowdVolume.gain.value = 0.18;
-    const wave = audio.createOscillator();
-    const waveStrength = audio.createGain();
-    wave.frequency.value = 0.15;
-    waveStrength.gain.value = 0.07;
-    wave.connect(waveStrength).connect(crowdVolume.gain);
-    crowd.connect(makeFilter(600, 0.6)).connect(crowdVolume).connect(output);
-    crowd.start();
-    wave.start();
-
-    sing();
-  }
-
-  function note(pitch, start, length) {
-    const filter = makeFilter(700, 0.8);
-    filter.connect(output);
-    for (let i = 0; i < 8; i++) {
-      const voice = audio.createOscillator();
-      const gain = audio.createGain();
-      const begin = start + Math.random() * 0.07;
-      voice.type = 'sawtooth';
-      voice.frequency.value = pitch * (1 + (Math.random() - 0.5) * 0.03);
-      gain.gain.setValueAtTime(0, begin);
-      gain.gain.linearRampToValueAtTime(0.035, begin + 0.08);
-      gain.gain.setValueAtTime(0.035, begin + length * 0.7);
-      gain.gain.linearRampToValueAtTime(0, begin + length);
-      voice.connect(gain).connect(filter);
-      voice.start(begin);
-      voice.stop(begin + length);
-    }
-  }
-
-  function clap(start) {
-    const source = noiseSource();
-    const gain = audio.createGain();
-    gain.gain.setValueAtTime(0.35, start);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
-    source.connect(makeFilter(1500, 1)).connect(gain).connect(output);
-    source.start(start);
-    source.stop(start + 0.1);
-  }
-
-  function sing() {
-    if (audio && audio.state === 'running' && !document.hidden) {
-      const now = audio.currentTime + 0.1;
-      [[220, 0, .4], [262, .5, .4], [294, 1, .9],
-       [262, 2, .4], [247, 2.5, .4], [220, 3, .9]]
-        .forEach(([pitch, when, length]) => note(pitch, now + when, length));
-      [4.2, 4.7, 5.2, 5.45, 5.7].forEach(when => clap(now + when));
-    }
-    setTimeout(sing, 7500);
+    if (!muted && chant.paused) chant.play().catch(() => {});
   }
 
   ['click', 'touchend', 'keydown'].forEach(type => {
     window.addEventListener(type, e => {
-      if (e.target !== soundButton && !muted) startSound();
+      if (e.target !== soundButton) startSound();
     });
   });
 
   soundButton.addEventListener('click', () => {
-    if (!audio) { muted = false; startSound(); return; }
     muted = !muted;
-    output.gain.value = muted ? 0 : VOLUME;
-    if (!muted) audio.resume();
     soundButton.textContent = muted ? '🔇' : '🔊';
+    if (muted) chant.pause(); else startSound();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) chant.pause();
   });
 
   // ===== BALLS =====
