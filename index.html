@@ -3688,23 +3688,36 @@
 <!-- ===== AWATARY NA CANVAS (tryb ciemny telefonu nie zmienia kolorów) ===== -->
 <script>
 (() => {
+  // każdy kształt malowany prosto na canvasie (bez obrazka SVG, który telefon mógłby przemalować)
   function paintAvatar(holder) {
     const drawing = holder.querySelector('svg');
     const old = holder.querySelector('canvas');
     if (!drawing || (old && old.ready)) return;
     old?.remove();
-    const copy = drawing.cloneNode(true);
-    copy.removeAttribute('style');
-    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    copy.setAttribute('width', 280);
-    copy.setAttribute('height', 280);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 280;
     canvas.style.cssText = 'width:100%;height:100%;display:block';
     canvas.ready = true;
-    const image = new Image();
-    image.onload = () => { canvas.getContext('2d').drawImage(image, 0, 0); drawing.style.display = 'none'; };
-    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+    const g = canvas.getContext('2d');
+    g.scale(2.8, 2.8);
+    drawing.querySelectorAll('path,rect,ellipse,circle').forEach(node => {
+      const get = name => node.closest('[' + name + ']')?.getAttribute(name);
+      const n = name => Number(node.getAttribute(name) || 0);
+      let path = new Path2D();
+      if (node.tagName === 'path') path = new Path2D(node.getAttribute('d'));
+      else if (node.tagName === 'rect') path.rect(n('x'), n('y'), n('width'), n('height'));
+      else if (node.tagName === 'ellipse') path.ellipse(n('cx'), n('cy'), n('rx'), n('ry'), 0, 0, Math.PI * 2);
+      else path.arc(n('cx'), n('cy'), n('r'), 0, Math.PI * 2);
+      const fill = get('fill') || '#000000';
+      if (fill !== 'none') { g.fillStyle = fill; g.fill(path); }
+      if (get('stroke')) {
+        g.strokeStyle = get('stroke');
+        g.lineWidth = Number(get('stroke-width') || 1);
+        g.lineCap = get('stroke-linecap') || 'butt';
+        g.stroke(path);
+      }
+    });
+    drawing.style.display = 'none';
     holder.append(canvas);
   }
   const all = () => document.querySelectorAll('#profile .avatar, #avatar-pick button, .rank-row i').forEach(paintAvatar);
