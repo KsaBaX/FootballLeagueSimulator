@@ -3201,5 +3201,109 @@
   })().catch(() => {});
 })();
 </script>
+<!-- ===== RANKING (wklej tuż przed </body>, pod POPRAWKI 2) ===== -->
+<style>
+  #rank { position: fixed; inset: 0; z-index: 11; display: flex; padding: 20px; overflow-y: auto; color: #fff; text-align: center; letter-spacing: 1px; background: linear-gradient(160deg, #07122e, #2b0a4e); }
+  #rank[hidden] { display: none; }
+  #rank .panel { margin: auto; width: min(580px, 100%); }
+  #rank h3 { font-weight: 400; font-size: 2.6rem; color: #ffe259; margin-bottom: 12px; }
+  #rank-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 14px; }
+  #rank-tabs button.on { color: #2b1d00; background: #ffd400; }
+  .rank-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 1.4rem; background: rgba(255,255,255,.1); border-radius: 12px; }
+  .rank-row.me { outline: 3px solid #38c6ff; }
+  .rank-row i { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #232e61; }
+  .rank-row i svg { width: 100%; height: 100%; }
+  .rank-row span { flex: 1; text-align: left; overflow: hidden; }
+  .rank-row b { font-weight: 400; color: #ffe259; }
+</style>
+<div id="rank" hidden><div class="panel" role="dialog" aria-modal="true">
+  <h3>🏆 Ranking</h3>
+  <div id="rank-tabs"></div>
+  <div id="rank-list"></div>
+  <button type="button" class="back" id="rank-close">⬅️</button>
+</div></div>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const lang = () => Math.max(0, ['pl','en','de','es','ru'].indexOf(document.documentElement.lang));
+  // pl, en, de, es, ru
+  const TABS = {
+    xp:      ['⭐ Poziom','⭐ Level','⭐ Level','⭐ Nivel','⭐ Уровень'],
+    time:    ['⏱️ Czas gry','⏱️ Play time','⏱️ Spielzeit','⏱️ Tiempo de juego','⏱️ Время в игре'],
+    cups:    ['🏆 Turnieje','🏆 Tournaments','🏆 Turniere','🏆 Torneos','🏆 Турниры'],
+    goals:   ['⚽ Bramki','⚽ Goals','⚽ Tore','⚽ Goles','⚽ Голы'],
+    matches: ['🏟️ Mecze','🏟️ Matches','🏟️ Spiele','🏟️ Partidos','🏟️ Матчи']
+  };
+  const EMPTY = ['Brak graczy','No players yet','Noch keine Spieler','Sin jugadores','Пока нет игроков'];
+  const FAIL = ['Nie udało się wczytać rankingu','Could not load the ranking','Rangliste nicht verfügbar','No se pudo cargar','Не удалось загрузить'];
+
+  const open = el('button', 'p-btn', '🏆 Ranking');
+  open.type = 'button';
+  $('logout').before(open);
+
+  const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
+  const [app, A, F] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(SDK + 'firebase-' + n + '.js')));
+  while (!app.getApps().length) await new Promise(r => setTimeout(r, 200));
+  const auth = A.getAuth(app.getApp()), db = F.getFirestore(app.getApp());
+
+  // łączy statystyki z telefonu i z konta (bierze większe), potem zapisuje
+  async function sync() {
+    const u = auth.currentUser;
+    if (!u || !u.displayName) return;
+    const ref = F.doc(db, 'ranking', u.uid);
+    const remote = (await F.getDoc(ref)).data() || {};
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem('stats_' + u.uid)) || {}; } catch (e) {}
+    if ((remote.time || 0) > (s.time || 0)) s.avatar = remote.avatar;
+    Object.keys(TABS).forEach(k => s[k] = Math.max(s[k] || 0, remote[k] || 0));
+    s.avatar = s.avatar || 0;
+    try { localStorage.setItem('stats_' + u.uid, JSON.stringify(s)); } catch (e) {}
+    const data = { nick: u.displayName, avatar: s.avatar };
+    Object.keys(TABS).forEach(k => data[k] = s[k]);
+    await F.setDoc(ref, data);
+  }
+
+  function value(key, n) {
+    if (key === 'time') return Math.floor(n / 3600) + ' h ' + Math.floor(n / 60) % 60 + ' min';
+    if (key !== 'xp') return n;
+    let level = 1;
+    while (level < 100 && n >= level * 100) n -= level++ * 100;
+    return level === 100 ? 'MAX' : level;
+  }
+
+  let request = 0;
+  async function show(key) {
+    const run = ++request;
+    $('rank-tabs').replaceChildren(...Object.keys(TABS).map(k => {
+      const b = el('button', 'p-btn' + (k === key ? ' on' : ''), TABS[k][lang()]);
+      b.type = 'button';
+      b.onclick = () => show(k);
+      return b;
+    }));
+    $('rank-list').textContent = '⏳';
+    try {
+      await sync().catch(() => {});
+      const result = await F.getDocs(F.query(F.collection(db, 'ranking'), F.orderBy(key, 'desc'), F.limit(10)));
+      if (run !== request) return;
+      const avatars = document.querySelectorAll('#avatar-pick button');
+      $('rank-list').replaceChildren(...result.docs.map((d, i) => {
+        const p = d.data(), icon = el('i');
+        icon.innerHTML = (avatars[p.avatar] || avatars[0])?.innerHTML || '';
+        return el('div', 'rank-row' + (d.id === auth.currentUser?.uid ? ' me' : ''),
+          ['🥇','🥈','🥉'][i] || (i + 1) + '.', icon, el('span', '', p.nick), el('b', '', String(value(key, p[key]))));
+      }));
+      if (result.empty) $('rank-list').textContent = EMPTY[lang()];
+    } catch (e) {
+      if (run === request) $('rank-list').textContent = FAIL[lang()];
+    }
+  }
+
+  open.onclick = () => { $('rank').hidden = false; show('xp'); };
+  $('rank-close').onclick = () => { $('rank').hidden = true; };
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') $('rank').hidden = true; });
+  A.onAuthStateChanged(auth, () => sync().catch(() => {}));
+  setInterval(() => { if (!document.hidden) sync().catch(() => {}); }, 60000);
+})().catch(() => {});
+</script>  
 </body>
 </html>
