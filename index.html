@@ -2945,6 +2945,14 @@
   #nick-edit[hidden], #like[hidden] { display: none; }
   #nick-edit input { width: 190px; font-size: 1.1rem; padding: 8px; border-radius: 10px; border: 0; }
   #p-line { border: 0; border-top: 3px solid #ffe259; margin: 8px 0; }
+  #avatar-pick { flex-wrap: wrap; }
+  #lvl { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 1.6rem; }
+  #lvl-bar { flex: 1; height: 26px; background: #000; border: 2px solid #fff; border-radius: 14px; overflow: hidden; }
+  #lvl-fill { height: 100%; background: linear-gradient(90deg, #0057d9, #38c6ff); box-shadow: 0 0 12px #38c6ff; transition: width .5s; }
+  #lvl.max #lvl-bar { border-color: #ffe259; box-shadow: 0 0 20px #ffe259; }
+  #lvl.max #lvl-fill { background: linear-gradient(90deg, #ffa751, #ffe259); }
+  #lvl-text { font-size: 1.2rem; color: #8fd8ff; margin-bottom: 8px; }
+  #lvl-toast { position: fixed; left: 50%; top: 18%; translate: -50% 0; z-index: 20; width: max-content; max-width: 92vw; padding: 14px 26px; font-size: 1.8rem; letter-spacing: 2px; text-align: center; color: #2b1d00; background: #ffd400; border: 3px solid #fff; border-radius: 16px; box-shadow: 0 0 30px #ffd400; pointer-events: none; }
   #like-box { margin-top: 16px; font-size: 1.8rem; }
 </style>
 <script>
@@ -3012,7 +3020,7 @@
   // ===== STATYSTYKI (zapisywane na tym urządzeniu, osobno dla konta) =====
   let uid = 'guest';
   const read = () => {
-    const base = { time: 0, cups: 0, goals: 0, matches: 0, avatar: 0 };
+    const base = { time: 0, cups: 0, goals: 0, matches: 0, avatar: 0, xp: 0 };
     try { return { ...base, ...JSON.parse(localStorage.getItem('stats_' + uid)) }; } catch (e) { return base; }
   };
   const change = fn => {
@@ -3020,26 +3028,85 @@
     fn(s);
     try { localStorage.setItem('stats_' + uid, JSON.stringify(s)); } catch (e) {}
   };
+  // z poziomu L na L+1 potrzeba L * 100 PD, maksimum 100
+  const levelOf = xp => {
+    let level = 1;
+    while (level < 100 && xp >= level * 100) xp -= level++ * 100;
+    return { level, rest: xp };
+  };
+  const between = (a, b) => a + Math.random() * (b - a);
+  function addXp(amount) {
+    let before, after;
+    change(s => {
+      before = levelOf(s.xp).level;
+      s.xp = Math.round((s.xp + amount) * 10) / 10;
+      after = levelOf(s.xp).level;
+    });
+    if (after > before) toast(after);
+    show();
+  }
+  function toast(level) {
+    const words = ['Osiągnąłeś poziom', 'You reached level', 'Du hast Level erreicht:', 'Has alcanzado el nivel', 'Вы достигли уровня'];
+    const i = Math.max(0, ['pl','en','de','es','ru'].indexOf(document.documentElement.lang));
+    document.getElementById('lvl-toast')?.remove();
+    const box = el('div', '', '🎉 ' + words[i] + ' ' + level + '!');
+    box.id = 'lvl-toast';
+    box.setAttribute('role', 'status');
+    document.body.append(box);
+    setTimeout(() => box.remove(), 3500);
+  }
+  // nagroda za turniej rozegrany do końca (tylko raz)
+  const oldSummary = renderSummary;
+  renderSummary = () => {
+    oldSummary();
+    const final = knockout[knockout.length - 1][0];
+    if (!final.xpDone) { final.xpDone = true; addXp(Math.floor(between(25, 51))); }
+  };
   const oldFixtures = makeFixtures;
   makeFixtures = () => { change(s => s.cups++); return oldFixtures(); };
   const oldLeave = leaveMatches;   // wywoływane po udanym zapisie kolejki
   leaveMatches = () => {
     const played = playing === 'group' ? fixtures[round - 1] : knockout[koRound - 1];
     change(s => played.forEach(m => { s.matches++; s.goals += m.score[0] + m.score[1]; }));
+    addXp(played.reduce(sum => sum + between(0.1, 0.2), 0));
     oldLeave();
   };
-  setInterval(() => { if (!document.hidden) { change(s => s.time += 5); show(); } }, 5000);
+  setInterval(() => {
+    if (document.hidden) return;
+    let minute = false;
+    change(s => { s.time += 5; minute = s.time % 60 === 0; });
+    if (minute) addXp(Math.random() < 0.5 ? 1 : 2); else show();
+  }, 5000);
 
   // ===== PROFIL =====
-  // skóra, włosy, koszulka, czy kobieta
-  const AVATARS = [['#f1c27d','#4a2c12','#2f8cff'], ['#ffdbac','#e0a526','#e53935'], ['#8d5524','#111','#22a35a'], ['#ffdbac','#7a2e14','#b14dff',1]];
-  const svg = ([skin, hair, shirt, woman]) => `<svg viewBox="0 0 100 100">
-    ${woman ? `<path d="M22 45Q22 10 50 10T78 45L82 78H18Z" fill="${hair}"/>` : ''}
+  // skóra, włosy, koszulka, fryzura, dodatek
+  const AVATARS = [
+    ['#f1c27d','#4a2c12','#2f8cff','short'], ['#ffdbac','#e0a526','#e53935','short'],
+    ['#8d5524','#111','#22a35a','short'], ['#ffdbac','#7a2e14','#b14dff','long'],
+    ['#c68642','#111','#ff8a1f','curly','beard'], ['#ffdbac','#c9c9c9','#455a64','short','glasses'],
+    ['#f1c27d','#222','#00acc1','mohawk'], ['#8d5524','#222','#fdd835','bald','beard'],
+    ['#ffdbac','#f2c14e','#ec407a','bun'], ['#c68642','#2b1608','#e53935','long','band'],
+    ['#f1c27d','#b5451b','#1e88e5','curly','glasses'], ['#ffdbac','#5d4037','#43a047','short','cap']
+  ];
+  const HAIR = {
+    short: 'M27 40Q24 14 50 15T73 40Q66 27 50 29T27 40Z',
+    long: 'M27 42Q26 15 52 16Q73 18 74 40Q56 36 48 24Q42 38 27 42Z',
+    bun: 'M27 42Q25 18 50 18T73 42Q62 28 50 28T27 42ZM40 16a10 9 0 1 1 20 0Z',
+    curly: 'M26 40q-8-10 4-14q-2-12 12-10q8-10 17 0q14-3 12 10q11 5 3 15q-8-13-24-11t-24 10Z',
+    mohawk: 'M43 30L40 6L50 14L60 6L57 30Z',
+    bald: ''
+  };
+  const svg = ([skin, hair, shirt, style, extra]) => `<svg viewBox="0 0 100 100">
+    ${style === 'long' ? `<path d="M22 45Q22 10 50 10T78 45L82 78H18Z" fill="${hair}"/>` : ''}
     <path d="M14 100Q18 70 50 70T86 100Z" fill="${shirt}"/><rect x="43" y="60" width="14" height="14" fill="${skin}"/>
     <ellipse cx="50" cy="43" rx="22" ry="25" fill="${skin}"/>
-    <path d="${woman ? 'M27 42Q26 15 52 16Q73 18 74 40Q56 36 48 24Q42 38 27 42Z' : 'M27 40Q24 14 50 15T73 40Q66 27 50 29T27 40Z'}" fill="${hair}"/>
+    ${extra === 'beard' ? `<path d="M29 48Q32 74 50 74T71 48Q62 58 50 52Q38 58 29 48Z" fill="${hair}"/>` : ''}
+    <path d="${HAIR[style]}" fill="${hair}"/>
     <circle cx="41" cy="44" r="3" fill="#222"/><circle cx="59" cy="44" r="3" fill="#222"/>
-    <path d="M41 55Q50 62 59 55" stroke="#7a2a20" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+    <path d="M42 57Q50 64 58 57" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${extra === 'glasses' ? '<g fill="none" stroke="#111" stroke-width="2"><circle cx="41" cy="44" r="7"/><circle cx="59" cy="44" r="7"/><path d="M48 44h4"/></g>' : ''}
+    ${extra === 'band' ? '<path d="M28 33Q50 22 72 33" stroke="#fff" stroke-width="5" fill="none"/>' : ''}
+    ${extra === 'cap' ? '<path d="M27 33Q28 10 50 11T73 33ZM50 29h34v5H50Z" fill="#c62828"/>' : ''}</svg>`;
 
   // pl, en, de, es, ru
   const T = {
@@ -3072,6 +3139,11 @@
     '<hr id="p-line">' + ['time','cups','goals','matches'].map(k => `<div class="row"><span id="l-${k}"></span><span id="v-${k}"></span></div>`).join('') +
     '<div id="like-box"><button type="button" class="p-btn" id="like" hidden></button><div id="likes"></div></div>');
 
+  const levelRow = $('level-label').parentElement;
+  levelRow.style.display = 'none';
+  levelRow.insertAdjacentHTML('beforebegin',
+    '<div id="lvl"><span id="lvl-now"></span><div id="lvl-bar"><div id="lvl-fill"></div></div><span id="lvl-next"></span></div><div id="lvl-text"></div>');
+
   function show() {
     const s = read(), min = Math.floor(s.time / 60);
     panel.querySelector('.avatar').innerHTML = svg(AVATARS[s.avatar]);
@@ -3080,6 +3152,13 @@
       $('l-' + k).textContent = tx(k);
       $('v-' + k).textContent = k === 'time' ? Math.floor(min / 60) + ' h ' + min % 60 + ' min' : s[k];
     });
+    const { level, rest } = levelOf(s.xp), max = level === 100;
+    const word = ['Poziom', 'Level', 'Level', 'Nivel', 'Уровень'][Math.max(0, ['pl','en','de','es','ru'].indexOf(document.documentElement.lang))];
+    $('lvl').classList.toggle('max', max);
+    $('lvl-now').textContent = word + ': ' + level;
+    $('lvl-next').textContent = max ? 'MAX' : level + 1;
+    $('lvl-fill').style.width = (max ? 100 : rest / (level * 100) * 100) + '%';
+    $('lvl-text').textContent = max ? '★ MAX ★' : Math.floor(rest) + ' / ' + level * 100 + (document.documentElement.lang === 'pl' ? ' PD' : ' XP');
     $('nick-open').textContent = '✏️ ' + tx('nick');
     $('like').textContent = tx('like');
   }
