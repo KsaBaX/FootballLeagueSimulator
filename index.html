@@ -2536,7 +2536,7 @@
   body.league-page #account { display: none; }
   #auth { position: fixed; inset: 0; z-index: 10; display: flex; padding: 20px; overflow-y: auto;
     background: rgba(0,0,0,.75); color: #fff; text-align: center; letter-spacing: 1px; }
-  #auth[hidden], #auth [hidden] { display: none; }
+  #auth[hidden], #auth [hidden], #profile[hidden] { display: none; }
   #auth .panel { margin: auto; width: min(400px, 100%); background: #0b1026; }
   #auth h3 { font-weight: 400; font-size: 2.2rem; color: #ffe259; margin-bottom: 12px; }
   #auth input { display: block; width: 100%; margin-bottom: 12px; padding: 12px; font-size: 1.1rem;
@@ -2544,9 +2544,26 @@
   #auth .main-button { width: 100%; margin: 6px 0 12px; font-size: 1.7rem; }
   #auth .link { display: block; margin: 8px auto; font-size: 1.2rem; color: #8fd8ff; background: none; border: 0; text-decoration: underline; }
   #auth-message { min-height: 1.4em; font-size: 1.2rem; color: #ffb4ac; }
-  #auth-user { font-family: system-ui, sans-serif; margin-bottom: 16px; overflow-wrap: anywhere; }
+  .nick-rule { font-size: 1.05rem; opacity: .8; margin-bottom: 8px; line-height: 1.3; }
+
+  /* profile on its own background */
+  #profile { position: fixed; inset: 0; z-index: 9; display: flex; padding: 20px; overflow-y: auto;
+    color: #fff; text-align: center; letter-spacing: 2px;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,200,60,.35), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(0,220,200,.3), transparent 50%),
+      linear-gradient(160deg, #2b0a4e, #07122e 55%, #003b46); }
+  #profile .panel { margin: auto; width: min(440px, 100%); }
+  .avatar { width: 110px; height: 110px; margin: 0 auto 12px; display: grid; place-items: center;
+    font-size: 4rem; border-radius: 50%; border: 4px solid #ffe259; background: #232e61;
+    box-shadow: 0 0 30px rgba(255,200,60,.6); }
+  #profile-nick { font-size: 3rem; color: #ffe259; margin-bottom: 16px; overflow-wrap: anywhere; }
+  #profile .row span:last-child { color: #ffe259; }
+  #profile .main-button { font-size: 1.7rem; }
 </style>
+
 <button type="button" id="account"></button>
+
 <div id="auth" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <h3 id="auth-title"></h3>
@@ -2557,14 +2574,29 @@
       <button type="button" class="link" id="auth-switch"></button>
       <button type="button" class="link" id="auth-forgot"></button>
     </form>
-    <div id="auth-logged" hidden>
-      <div id="auth-user"></div>
-      <button type="button" class="main-button" id="logout"></button>
-    </div>
+    <form id="nick-form" novalidate hidden>
+      <input id="nick" type="text" autocomplete="off" maxlength="10">
+      <div class="nick-rule" id="nick-hint"></div>
+      <div class="nick-rule" id="nick-rule"></div>
+      <button type="submit" class="main-button" id="nick-save"></button>
+      <button type="button" class="link" id="nick-logout"></button>
+    </form>
     <div id="auth-message" role="alert"></div>
     <button type="button" class="back" id="auth-close"></button>
   </div>
 </div>
+
+<div id="profile" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="profile-nick">
+    <div class="avatar">👤</div>
+    <div id="profile-nick"></div>
+    <div class="row"><span id="level-label"></span><span>1</span></div>
+    <div class="row"><span id="created-label"></span><span id="created-date"></span></div>
+    <button type="button" class="main-button" id="logout"></button>
+    <button type="button" class="back" id="profile-close"></button>
+  </div>
+</div>
+
 <script type="module">
   const firebaseConfig = {
     apiKey: "AIzaSyAY_Ypkw5uNmRxrHpDImXkHO_LQu4DjNg0",
@@ -2585,9 +2617,20 @@
     toLogin:  ['Masz już konto? Zaloguj się', 'Have an account? Log in', 'Schon ein Konto? Anmelden', '¿Ya tienes cuenta? Entra', 'Есть аккаунт? Войдите'],
     forgot:   ['Nie pamiętasz hasła?', 'Forgot your password?', 'Passwort vergessen?', '¿Olvidaste la contraseña?', 'Забыли пароль?'],
     password: ['Hasło (min. 6 znaków)', 'Password (min. 6 characters)', 'Passwort (min. 6 Zeichen)', 'Contraseña (mín. 6 caracteres)', 'Пароль (мин. 6 символов)'],
-    account:  ['Twoje konto', 'Your account', 'Dein Konto', 'Tu cuenta', 'Ваш аккаунт'],
     logout:   ['Wyloguj się', 'Log out', 'Abmelden', 'Cerrar sesión', 'Выйти'],
     close:    ['Zamknij', 'Close', 'Schließen', 'Cerrar', 'Закрыть'],
+    back:     ['⬅️ Wróć', '⬅️ Back', '⬅️ Zurück', '⬅️ Atrás', '⬅️ Назад'],
+    nickTitle: ['Ustaw swój nick', 'Choose your nickname', 'Wähle deinen Nickname', 'Elige tu apodo', 'Выберите ник'],
+    nickHint: ['Od 3 do 10 znaków: litery, cyfry i _', '3 to 10 characters: letters, numbers and _', '3 bis 10 Zeichen: Buchstaben, Zahlen und _', 'De 3 a 10 caracteres: letras, números y _', 'От 3 до 10 символов: буквы, цифры и _'],
+    nickRule: ['(Dbamy o miłą atmosferę. Konta z wulgarnymi lub obraźliwymi nickami będą blokowane 💛)',
+               '(Let\'s keep it friendly. Accounts with rude or offensive nicknames will be banned 💛)',
+               '(Bitte bleib freundlich. Konten mit vulgären oder beleidigenden Namen werden gesperrt 💛)',
+               '(Mantengamos un buen ambiente. Las cuentas con apodos vulgares u ofensivos serán bloqueadas 💛)',
+               '(Давайте уважать друг друга. Аккаунты с грубыми или оскорбительными никами будут заблокированы 💛)'],
+    nickSave: ['Zapisz nick', 'Save nickname', 'Nickname speichern', 'Guardar apodo', 'Сохранить ник'],
+    badNick:  ['Nick musi mieć 3–10 znaków (litery, cyfry, _).', 'Nickname needs 3–10 characters (letters, numbers, _).', 'Der Name braucht 3–10 Zeichen.', 'El apodo necesita de 3 a 10 caracteres.', 'Ник: от 3 до 10 символов.'],
+    level:    ['Poziom konta:', 'Account level:', 'Kontostufe:', 'Nivel de cuenta:', 'Уровень аккаунта:'],
+    created:  ['Data założenia:', 'Created on:', 'Erstellt am:', 'Creada el:', 'Дата создания:'],
     wait:     ['Chwila...', 'One moment...', 'Moment...', 'Un momento...', 'Секунду...'],
     resetSent: ['Jeśli konto istnieje, wysłaliśmy e-mail (sprawdź też spam).', 'If the account exists, we sent an e-mail (check spam too).', 'Falls das Konto existiert, wurde eine E-Mail gesendet.', 'Si la cuenta existe, hemos enviado un correo.', 'Если аккаунт существует, мы отправили письмо.'],
     needEmail: ['Najpierw wpisz swój e-mail.', 'Type your e-mail first.', 'Gib zuerst deine E-Mail ein.', 'Escribe primero tu correo.', 'Сначала введите e-mail.'],
@@ -2604,26 +2647,45 @@
     'auth/email-already-in-use': 'used', 'auth/invalid-email': 'badEmail', 'auth/weak-password': 'weak',
     'auth/too-many-requests': 'tooMany', 'auth/network-request-failed': 'offline'
   };
+  const NICK_PATTERN = /^[\p{L}\p{N}_]{3,10}$/u;
 
   const $ = id => document.getElementById(id);
   const t = key => TEXT[key][Math.max(0, LANGS.indexOf(document.documentElement.lang))];
   let api = null, auth = null, user = null, registering = false, message = '', code = '';
 
+  const nick = () => (user && user.displayName) || '';
+  const needsNick = () => !!user && !user.displayName;
+
   function render() {
-    $('account').textContent = '👤 ' + (user ? user.email : t('login'));
-    $('auth-title').textContent = t(user ? 'account' : registering ? 'register' : 'login');
+    $('account').textContent = '👤 ' + (user ? nick() || t('nickTitle') : t('login'));
+    $('auth-title').textContent = t(needsNick() ? 'nickTitle' : registering ? 'register' : 'login');
     $('auth-form').hidden = !!user;
-    $('auth-logged').hidden = !user;
-    $('auth-user').textContent = user ? user.email : '';
+    $('nick-form').hidden = !needsNick();
     $('password').placeholder = t('password');
     $('password').autocomplete = registering ? 'new-password' : 'current-password';
     $('auth-submit').textContent = t(registering ? 'register' : 'login');
     $('auth-switch').textContent = t(registering ? 'toLogin' : 'toRegister');
     $('auth-forgot').textContent = t('forgot');
     $('auth-forgot').hidden = registering;
-    $('logout').textContent = t('logout');
+    $('nick').placeholder = 'Nick';
+    $('nick-hint').textContent = t('nickHint');
+    $('nick-rule').textContent = t('nickRule');
+    $('nick-save').textContent = t('nickSave');
+    $('nick-logout').textContent = t('logout');
     $('auth-close').textContent = t('close');
     $('auth-message').textContent = message ? t(message) + (message === 'other' && code ? ' (' + code + ')' : '') : '';
+
+    // profile
+    $('profile-nick').textContent = nick();
+    $('level-label').textContent = t('level');
+    $('created-label').textContent = t('created');
+    $('created-date').textContent = user
+      ? new Date(user.metadata.creationTime).toLocaleDateString(document.documentElement.lang || 'en',
+          { day: 'numeric', month: 'long', year: 'numeric' })
+      : '';
+    $('logout').textContent = t('logout');
+    $('profile-close').textContent = t('back');
+    if (!nick()) $('profile').hidden = true;
   }
   const say = (key, errorCode = '') => { message = key; code = errorCode; render(); };
 
@@ -2632,13 +2694,18 @@
     .then(([app, a]) => {
       api = a;
       auth = a.getAuth(app.initializeApp(firebaseConfig));
-      a.onAuthStateChanged(auth, u => { user = u; message = ''; render(); });
+      a.onAuthStateChanged(auth, u => {
+        user = u;
+        message = '';
+        if (needsNick()) $('auth').hidden = false;   // logged in but no nickname yet
+        render();
+      });
     })
     .catch(() => {});
 
   async function run(action, done = '') {
     say('wait');
-    $('auth-submit').disabled = true;
+    $('auth-submit').disabled = $('nick-save').disabled = true;
     try {
       await ready;
       if (!auth) { say('offline'); return; }
@@ -2647,7 +2714,7 @@
     } catch (e) {
       say(ERRORS[e.code] || 'other', e.code);
     } finally {
-      $('auth-submit').disabled = false;
+      $('auth-submit').disabled = $('nick-save').disabled = false;
     }
   }
 
@@ -2657,22 +2724,52 @@
     run(async () => {
       if (registering) await api.createUserWithEmailAndPassword(auth, email, password);
       else await api.signInWithEmailAndPassword(auth, email, password);
+      user = auth.currentUser;
       $('password').value = '';
+      $('auth').hidden = !needsNick();   // stay open to set the nickname
+    });
+  });
+
+  $('nick-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const value = $('nick').value.trim();
+    if (!NICK_PATTERN.test(value)) { say('badNick'); return; }
+    run(async () => {
+      await api.updateProfile(auth.currentUser, { displayName: value });
+      $('nick').value = '';
       $('auth').hidden = true;
     });
   });
+
   $('auth-forgot').addEventListener('click', () => {
     const email = $('email').value.trim();
     if (!email) { say('needEmail'); return; }
     run(() => api.sendPasswordResetEmail(auth, email), 'resetSent');
   });
-  $('logout').addEventListener('click', () => run(() => api.signOut(auth)));
+
+  const logOut = () => {
+    $('profile').hidden = true;
+    $('auth').hidden = true;
+    registering = false;
+    run(() => api.signOut(auth));
+  };
+  $('logout').addEventListener('click', logOut);
+  $('nick-logout').addEventListener('click', logOut);
+
   $('auth-switch').addEventListener('click', () => { registering = !registering; say(''); });
-  $('account').addEventListener('click', () => { $('auth').hidden = false; say(''); });
+  $('account').addEventListener('click', () => {
+    if (nick()) $('profile').hidden = false;
+    else $('auth').hidden = false;
+    say('');
+  });
   $('auth-close').addEventListener('click', () => { $('auth').hidden = true; });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') $('auth').hidden = true; });
+  $('profile-close').addEventListener('click', () => { $('profile').hidden = true; });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { $('auth').hidden = true; $('profile').hidden = true; }
+  });
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   render();
 </script>
 </body>
 </html>
+
