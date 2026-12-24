@@ -2770,6 +2770,152 @@
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   render();
 </script>
+<!-- ===== SAVED TOURNAMENTS (paste before </body>) ===== -->
+<style>
+  #saves { width: min(560px, 100%); margin: 20px auto 0; }
+  #saves h3 { font-weight: 400; font-size: 1.8rem; color: #ffe259; margin-bottom: 10px; }
+  .save-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .save-row button, .save-row input { font-family: inherit; font-size: 1.3rem; color: #fff;
+    background: #232e61; border: 2px solid #fff; border-radius: 10px; padding: 8px 12px; }
+  .save-row .open, .save-row input { flex: 1; min-width: 0; text-align: left; letter-spacing: 1px; }
+  .save-row input { color: #111; background: #fff; }
+  .save-row .sure { background: #b3261e; }
+  #dialog-save[hidden] { display: none; }
+</style>
+<script>
+(() => {
+  const KEY = 'euroSaves';
+  // order: pl, en, de, es, ru
+  const L = {
+    title: ['Moje turnieje', 'My tournaments', 'Meine Turniere', 'Mis torneos', 'Мои турниры'],
+    empty: ['Brak zapisanych turniejów', 'No saved tournaments', 'Keine gespeicherten Turniere', 'No hay torneos guardados', 'Нет сохранённых турниров'],
+    save:  ['Zapisz turniej', 'Save tournament', 'Turnier speichern', 'Guardar torneo', 'Сохранить турнир'],
+    sure:  ['Usunąć?', 'Delete?', 'Löschen?', '¿Borrar?', 'Удалить?']
+  };
+  const tx = key => L[key][Math.max(0, ['pl', 'en', 'de', 'es', 'ru'].indexOf(document.documentElement.lang))];
+
+  let saves = [];
+  try { saves = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  let currentId = null;
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saves)); } catch (e) {} };
+  const copy = value => JSON.parse(JSON.stringify(value));
+
+  function saveCurrent() {
+    if (!fixtures) return;
+    let item = saves.find(s => s.id === currentId);
+    if (!item) {
+      let n = 1;
+      while (saves.some(s => s.name === 'Euro ' + n)) n++;
+      item = { id: currentId = Date.now(), name: 'Euro ' + n };
+      saves.push(item);
+    }
+    item.data = copy({ teams: teamsSelect.value, hosts, squad, groups, drawn, fixtures, round, knockout, koRound });
+    store();
+  }
+
+  function load(item) {
+    const d = copy(item.data);
+    currentId = item.id;
+    teamsSelect.value = d.teams;
+    document.getElementById('groups').textContent = d.teams / 4;
+    hosts = d.hosts; picked = [...d.hosts]; squad = d.squad; groups = d.groups; drawn = d.drawn;
+    fixtures = d.fixtures; round = d.round; knockout = d.knockout; koRound = d.koRound;
+    draft = []; playing = 'group';
+    document.getElementById('open-squad').hidden = false;
+    showChosen();
+    if (finished()) { renderSummary(); goTo('summary'); }
+    else if (knockout.length) { renderBracket(); goTo('bracket'); }
+    else { renderTables(); goTo('tables'); }
+  }
+
+  const box = el('div', '');
+  box.id = 'saves';
+  const createEuro = document.querySelector('#euro [data-go="settings"]');
+  createEuro.before(box);
+
+  const button = (className, text, onClick) => {
+    const b = el('button', className, text);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  };
+
+  function status(d) {
+    if (d.knockout.length && d.koRound === d.knockout.length)
+      return '🏆 ' + nameOf(winner(d.knockout[d.knockout.length - 1][0]));
+    return d.teams + ' ⚽';
+  }
+
+  function renderSaves() {
+    const rows = saves.map(item => {
+      const row = el('div', 'save-row');
+      const rename = button('', '✏️', () => {
+        const input = el('input');
+        input.value = item.name;
+        input.maxLength = 20;
+        const done = () => {
+          item.name = input.value.trim() || item.name;
+          store();
+          renderSaves();
+        };
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') done(); });
+        row.replaceChildren(input, button('', '✔', done));
+        input.focus();
+      });
+      const remove = button('', '🗑️', () => {
+        if (!remove.classList.contains('sure')) {   // second click deletes
+          remove.classList.add('sure');
+          remove.textContent = tx('sure');
+          return;
+        }
+        saves = saves.filter(s => s !== item);
+        if (currentId === item.id) { deleteTournament(); currentId = null; }
+        store();
+        renderSaves();
+      });
+      row.append(button('open', item.name + '  •  ' + status(item.data), () => load(item)), rename, remove);
+      return row;
+    });
+    box.replaceChildren(el('h3', '', tx('title')), ...(rows.length ? rows : [el('div', '', tx('empty'))]));
+  }
+
+  // Euro card always opens the lobby
+  document.querySelector('.euro').addEventListener('click', () => goTo('euro'));
+
+  // a new tournament starts clean
+  createEuro.addEventListener('click', () => { deleteTournament(); currentId = null; });
+  document.getElementById('lobby').addEventListener('click', () => { currentId = null; });
+
+  // "Save tournament" in the X window
+  const saveButton = el('button', 'main-button');
+  saveButton.type = 'button';
+  saveButton.id = 'dialog-save';
+  document.getElementById('dialog-exit').before(saveButton);
+  document.getElementById('quit').addEventListener('click', () => {
+    saveButton.hidden = !fixtures;
+    saveButton.textContent = tx('save');
+  });
+  saveButton.addEventListener('click', () => {
+    saveCurrent();
+    document.getElementById('dialog').hidden = true;
+    goTo('euro');
+  });
+  document.getElementById('dialog-delete').addEventListener('click', () => {
+    saves = saves.filter(s => s.id !== currentId);
+    currentId = null;
+    store();
+  });
+
+  // autosave after creating, after each round and after finishing
+  const watcher = new MutationObserver(records => records.forEach(({ target }) => {
+    if (!target.classList.contains('active')) return;
+    if (['tables', 'bracket', 'summary'].includes(target.id)) saveCurrent();
+    if (target.id === 'euro') { deleteTournament(); currentId = null; renderSaves(); }   // lobby: no tournament open
+  }));
+  document.querySelectorAll('.screen').forEach(s => watcher.observe(s, { attributes: true, attributeFilter: ['class'] }));
+  new MutationObserver(renderSaves).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  renderSaves();
+})();
+</script>
 </body>
 </html>
-
