@@ -3305,5 +3305,26 @@
   setInterval(() => { if (!document.hidden) sync().catch(() => {}); }, 60000);
 })().catch(() => {});
 </script>  
+<script>
+// ===== MUZYKA W EURO =====
+(() => {
+  const EURO = ['euro', 'settings', 'hosts', 'squad', 'mode', 'manual',
+                'draw', 'loading', 'tables', 'matches', 'bracket', 'summary'];
+  let inEuro = false;
+
+  function update() {
+    const screen = document.querySelector('.screen.active');
+    const now = !!screen && EURO.includes(screen.id);
+    if (now === inEuro) return;
+    inEuro = now;
+    chant.src = inEuro ? 'euro.mp3' : 'doping.mp3';
+    if (!muted && !document.hidden) chant.play().catch(() => {});
+  }
+
+  const watcher = new MutationObserver(update);
+  document.querySelectorAll('.screen').forEach(s =>
+    watcher.observe(s, { attributes: true, attributeFilter: ['class'] }));
+})();
+</script>  
 </body>
 </html>
