@@ -2805,8 +2805,9 @@
     let item = saves.find(s => s.id === currentId);
     if (!item) {
       let n = 1;
-      while (saves.some(s => s.name === 'Euro ' + n)) n++;
-      item = { id: currentId = Date.now(), name: 'Euro ' + n };
+      const kind = fixtures[0][0].wc ? 'Mundial ' : 'Euro ';
+      while (saves.some(s => s.name === kind + n)) n++;
+      item = { id: currentId = Date.now(), name: kind + n };
       saves.push(item);
     }
     item.data = copy({ teams: teamsSelect.value, hosts, squad, groups, drawn, fixtures, round, knockout, koRound });
@@ -2847,7 +2848,7 @@
   }
 
   function renderSaves() {
-    const rows = saves.map(item => {
+    const rows = saves.filter(x => !!x.data.fixtures[0][0].wc === !!window.lobbyWc).map(item => {
       const row = el('div', 'save-row');
       const rename = button('', '✏️', () => {
         const input = el('input');
@@ -2878,6 +2879,8 @@
     });
     box.replaceChildren(el('h3', '', tx('title')), ...(rows.length ? rows : [el('div', '', tx('empty'))]));
   }
+
+  window.renderSaves = renderSaves;
 
   // Euro card always opens the lobby
   document.querySelector('.euro').addEventListener('click', () => goTo('euro'));
@@ -3432,8 +3435,17 @@
     hostList.querySelectorAll('.country').forEach(b => b.hidden = !RANKING.includes(b.dataset.flag));
     RANKING.forEach(f => hostList.append(hostList.querySelector('[data-flag="' + f + '"]')));
     title();
+    window.lobbyWc = on;
+    window.renderSaves();
+    updateMusic();
   }
+  Object.assign(WORDS.pl, { 'Create World Cup': 'Stwórz mundial' });
+  ['de', 'es', 'ru'].forEach((l, i) => WORDS[l]['Create World Cup'] = ['WM erstellen', 'Crear Mundial', 'Создать чемпионат мира'][i]);
   function title() {
+    $('#euro-logo').style.display = wc ? 'none' : '';
+    $('#euro .panel .name').textContent = wc ? '🏆 ' + t('World Cup') : 'Euro';
+    $('#euro .panel').lastElementChild.textContent = t(wc ? '🌎 The whole world 🌍' : '🌟 Best of Europe ⚽');
+    $('#euro [data-go="settings"]').textContent = t(wc ? 'Create World Cup' : 'Create Euro');
     const name = '🏆 ' + (wc ? t('World Cup') : 'Euro') + ' 🏆';
     $('#settings h2').textContent = $('#tables h2').textContent = name;
   }
@@ -3500,13 +3512,11 @@
 
   // ===== WEJŚCIE I WYJŚCIE =====
   $('.worldcup').addEventListener('click', () => {
-    $('#euro [data-go="settings"]').click();   // czysty, nowy turniej
+    deleteTournament();
     setMode(true);
+    goTo('euro');   // lobby mundialu z zapisanymi turniejami
   });
   $('.euro').addEventListener('click', () => setMode(false));
-  $('#settings .back').addEventListener('click', e => {
-    if (wc) { e.stopImmediatePropagation(); showScreen('tournament'); }
-  }, true);
 
   // ===== FORMAT TURNIEJU =====
   const oldFixtures = makeFixtures;
@@ -3661,18 +3671,47 @@
 
   // ===== MUZYKA: mundial gra worldcup.mp3 =====
   const inside = ['settings', 'hosts', 'squad', 'mode', 'manual', 'draw', 'loading', 'tables', 'matches', 'bracket', 'summary'];
-  const music = new MutationObserver(() => {
+  function updateMusic() {
     const id = activeScreen();
-    const track = inside.includes(id) ? (wc ? 'worldcup.mp3' : 'euro.mp3') : id === 'euro' ? 'euro.mp3' : 'doping.mp3';
+    const track = inside.includes(id) || id === 'euro' ? (wc ? 'worldcup.mp3' : 'euro.mp3') : 'doping.mp3';
     if (chant.src.endsWith('/' + track)) return;
     chant.src = track;
     if (!muted && !document.hidden) chant.play().catch(() => {});
-  });
+  }
+  const music = new MutationObserver(updateMusic);
   document.querySelectorAll('.screen').forEach(s => music.observe(s, { attributes: true, attributeFilter: ['class'] }));
 
   setLanguage(document.documentElement.lang || 'en');
   setMode(false);
 })();
 </script>  
+<!-- ===== AWATARY NA CANVAS (tryb ciemny telefonu nie zmienia kolorów) ===== -->
+<script>
+(() => {
+  function paintAvatar(holder) {
+    const drawing = holder.querySelector('svg');
+    const old = holder.querySelector('canvas');
+    if (!drawing || (old && old.ready)) return;
+    old?.remove();
+    const copy = drawing.cloneNode(true);
+    copy.removeAttribute('style');
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    copy.setAttribute('width', 280);
+    copy.setAttribute('height', 280);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 280;
+    canvas.style.cssText = 'width:100%;height:100%;display:block';
+    canvas.ready = true;
+    const image = new Image();
+    image.onload = () => { canvas.getContext('2d').drawImage(image, 0, 0); drawing.style.display = 'none'; };
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+    holder.append(canvas);
+  }
+  const all = () => document.querySelectorAll('#profile .avatar, #avatar-pick button, .rank-row i').forEach(paintAvatar);
+  const watcher = new MutationObserver(all);
+  ['profile', 'rank'].forEach(id => watcher.observe(document.getElementById(id), { childList: true, subtree: true }));
+  all();
+})();
+</script>
 </body>
 </html>
