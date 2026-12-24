@@ -2917,5 +2917,20 @@
   renderSaves();
 })();
 </script>
+<!-- ===== POPRAWKA: ekran nie skacze na górę po kliknięciu ===== -->
+<script>
+(() => {
+  const keepScroll = render => (...args) => {
+    const screen = document.querySelector('.screen.active');
+    const y = screen ? screen.scrollTop : 0, pageY = window.scrollY;
+    render(...args);
+    if (screen) screen.scrollTop = y;
+    window.scrollTo(0, pageY);
+  };
+  renderSquad = keepScroll(renderSquad);     // wybór drużyn
+  renderManual = keepScroll(renderManual);   // ręczne grupy
+  renderMatches = keepScroll(renderMatches); // symulowanie meczów
+})();
+</script>
 </body>
 </html>
