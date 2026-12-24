@@ -2932,5 +2932,195 @@
   renderMatches = keepScroll(renderMatches); // symulowanie meczów
 })();
 </script>
+<!-- ===== POPRAWKI 2: nowe drużyny, profil, awatary, statystyki, łapki (wklej tuż przed </body>) ===== -->
+<style>
+  #profile .panel { width: min(580px, 100%); font-size: 1.15em; }
+  #profile .avatar { width: 140px; height: 140px; overflow: hidden; }
+  #profile .avatar svg, #avatar-pick svg { width: 100%; height: 100%; display: block; }
+  #avatar-pick { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; }
+  #avatar-pick button { width: 62px; height: 62px; padding: 0; border-radius: 50%; overflow: hidden; border: 3px solid transparent; background: #232e61; }
+  #avatar-pick button.on { border-color: #ffe259; }
+  .p-btn { font-family: inherit; font-size: 1.4rem; color: #fff; background: #232e61; border: 2px solid #fff; border-radius: 10px; padding: 8px 18px; margin-bottom: 8px; }
+  #nick-edit { display: flex; justify-content: center; gap: 8px; }
+  #nick-edit[hidden], #like[hidden] { display: none; }
+  #nick-edit input { width: 190px; font-size: 1.1rem; padding: 8px; border-radius: 10px; border: 0; }
+  #p-line { border: 0; border-top: 3px solid #ffe259; margin: 8px 0; }
+  #like-box { margin-top: 16px; font-size: 1.8rem; }
+</style>
+<script>
+(() => {
+  const LANG = ['pl', 'de', 'es', 'ru'];
+
+  // ===== NOWE DRUŻYNY (w kolejności rankingu) =====
+  // id, EN, PL, DE, ES, RU, flaga
+  const NEW = [
+    ['albania','Albania','Albania','Albanien','Albania','Албания', [[0,0,96,64,'#e41e20'], {c:'#000',p:[48,14,54,24,72,18,62,32,70,38,56,42,48,54,40,42,26,38,34,32,24,18,42,24]}]],
+    ['iceland','Iceland','Islandia','Island','Islandia','Исландия', nordic('#02529c','#fff','#dc1e35')],
+    ['nmacedonia','North Macedonia','Macedonia Północna','Nordmazedonien','Macedonia del Norte','Северная Македония', [[0,0,96,64,'#d20000'], {c:'#ffe600',p:[0,0,14,0,48,32,82,0,96,0,48,32,96,64,82,64,48,32,14,64,0,64,48,32]}, [0,28,96,8,'#ffe600'], [44,0,8,64,'#ffe600'], {c:'#ffe600',o:[48,32,11]}]],
+    ['georgia','Georgia','Gruzja','Georgien','Georgia','Грузия', [[0,0,96,64,'#fff'], [42,0,12,64,'#e8112d'], [0,26,96,12,'#e8112d'], ...[[21,13],[75,13],[21,51],[75,51]].flatMap(([x,y]) => [[x-8,y-2,16,4,'#e8112d'], [x-2,y-8,4,16,'#e8112d']])]],
+    ['finland','Finland','Finlandia','Finnland','Finlandia','Финляндия', nordic('#fff','#003580')],
+    ['israel','Israel','Izrael','Israel','Israel','Израиль', [[0,0,96,64,'#fff'], [0,7,96,9,'#0038b8'], [0,48,96,9,'#0038b8'], {c:'#0038b8',p:[48,19,59,39,37,39]}, {c:'#0038b8',p:[48,45,37,25,59,25]}, {c:'#fff',o:[48,32,6]}]],
+    ['montenegro','Montenegro','Czarnogóra','Montenegro','Montenegro','Черногория', [[0,0,96,64,'#d3ae3b'], [5,5,86,54,'#c40308'], star(48,32,15,'#d3ae3b')]],
+    ['kosovo','Kosovo','Kosowo','Kosovo','Kosovo','Косово', [[0,0,96,64,'#244aa5'], {c:'#d0a650',p:[38,26,50,22,62,30,58,44,46,50,36,38]}, ...[0,1,2,3,4,5].map(i => star(28+i*8, i===0||i===5 ? 18 : 13, 4, '#fff'))]],
+    ['bulgaria','Bulgaria','Bułgaria','Bulgarien','Bulgaria','Болгария', h3('#fff','#00966e','#d62612')],
+    ['belarus','Belarus','Białoruś','Belarus','Bielorrusia','Беларусь', [[0,0,96,43,'#ce1720'], [0,43,96,21,'#007c30'], [0,0,12,64,'#fff'], ...[4,20,36,52].map(y => ({c:'#ce1720',p:[6,y,11,y+5,6,y+10,1,y+5]}))]],
+    ['luxembourg','Luxembourg','Luksemburg','Luxemburg','Luxemburgo','Люксембург', h3('#ed2939','#fff','#00a1de')],
+    ['armenia','Armenia','Armenia','Armenien','Armenia','Армения', h3('#d90012','#0033a0','#f2a800')],
+    ['estonia','Estonia','Estonia','Estland','Estonia','Эстония', h3('#0072ce','#000','#fff')],
+    ['kazakhstan','Kazakhstan','Kazachstan','Kasachstan','Kazajistán','Казахстан', [[0,0,96,64,'#00afca'], {c:'#fec50c',o:[50,26,12]}, {c:'#fec50c',p:[24,38,50,46,76,38,60,50,50,52,40,50]}, [5,4,5,56,'#fec50c']]],
+    ['faroe','Faroe Islands','Wyspy Owcze','Färöer','Islas Feroe','Фарерские острова', nordic('#fff','#005eb9','#ed2939')],
+    ['azerbaijan','Azerbaijan','Azerbejdżan','Aserbaidschan','Azerbaiyán','Азербайджан', [...h3('#00b5e2','#ef3340','#509e2f'), {c:'#fff',o:[45,32,9]}, {c:'#ef3340',o:[48,32,7]}, star(57,32,5,'#fff')]],
+    ['cyprus','Cyprus','Cypr','Zypern','Chipre','Кипр', [[0,0,96,64,'#fff'], {c:'#d57800',p:[24,28,40,20,58,22,80,10,66,28,62,36,44,38,28,36]}, {c:'#4e5b31',p:[30,44,46,50,48,54,32,50]}, {c:'#4e5b31',p:[66,44,50,50,48,54,64,50]}]],
+    ['latvia','Latvia','Łotwa','Lettland','Letonia','Латвия', [[0,0,96,64,'#9e3039'], [0,26,96,12,'#fff']]],
+    ['lithuania','Lithuania','Litwa','Litauen','Lituania','Литва', h3('#fdb913','#006a44','#c1272d')],
+    ['moldova','Moldova','Mołdawia','Moldau','Moldavia','Молдова', [...v3('#0046ae','#ffd200','#cc092f'), ...shield(48,32,'#a6631b')]],
+    ['malta','Malta','Malta','Malta','Malta','Мальта', [[0,0,48,64,'#fff'], [48,0,48,64,'#cf142b'], [10,6,6,18,'#999'], [4,12,18,6,'#999']]],
+    ['andorra','Andorra','Andora','Andorra','Andorra','Андорра', [...v3('#10069f','#fedd00','#d50032'), ...shield(48,32,'#c7a04a')]],
+    ['gibraltar','Gibraltar','Gibraltar','Gibraltar','Gibraltar','Гибралтар', [[0,0,96,43,'#fff'], [0,43,96,21,'#da000c'], [30,18,36,25,'#da000c'], [30,10,8,10,'#da000c'], [44,8,8,12,'#da000c'], [58,10,8,10,'#da000c'], [46,42,4,14,'#f8d80e']]],
+    ['liechtenstein','Liechtenstein','Liechtenstein','Liechtenstein','Liechtenstein','Лихтенштейн', [[0,0,96,32,'#002b7f'], [0,32,96,32,'#ce1126'], {c:'#ffd83d',p:[12,24,10,10,18,16,22,8,26,16,34,10,32,24]}]],
+    ['sanmarino','San Marino','San Marino','San Marino','San Marino','Сан-Марино', [[0,0,96,32,'#fff'], [0,32,96,32,'#5eb6e4'], ...shield(48,32,'#2e8b57')]]
+  ];
+
+  NEW.forEach(([id, en, pl, de, es, ru, flag]) => {
+    FLAGS[id] = flag;
+    HOSTS.push([id, en]);
+    RANKING.push(id);
+    [pl, de, es, ru].forEach((word, i) => WORDS[LANG[i]][en] = word);
+    const b = el('button', 'country', miniFlag(id), el('span', '', en));
+    b.type = 'button';
+    b.dataset.flag = id;
+    b.firstChild.className = 'flag';
+    b.addEventListener('click', () => {
+      if (picked.includes(id)) picked = picked.filter(f => f !== id);
+      else if (maxHosts() === 1) picked = [id];
+      else picked = [...picked, id].slice(-2);
+      refreshHosts();
+    });
+    hostList.appendChild(b);
+    const node = b.lastChild.firstChild;
+    texts.push({ node, original: en, english: en });
+  });
+  setLanguage(document.documentElement.lang || 'en');
+
+  // siła drużyn liczona tak, żeby 55 zespołów nie wyrównało czołówki
+  simulate = m => {
+    const power = f => -RANKING.indexOf(f) / 29 + (hosts.includes(f) ? 0.12 : 0);
+    const d = power(m.home) - power(m.away);
+    return [randomGoals(1.25 * Math.exp(0.7 * d)), randomGoals(1.25 * Math.exp(-0.7 * d))];
+  };
+
+  // ===== STATYSTYKI (zapisywane na tym urządzeniu, osobno dla konta) =====
+  let uid = 'guest';
+  const read = () => {
+    const base = { time: 0, cups: 0, goals: 0, matches: 0, avatar: 0 };
+    try { return { ...base, ...JSON.parse(localStorage.getItem('stats_' + uid)) }; } catch (e) { return base; }
+  };
+  const change = fn => {
+    const s = read();
+    fn(s);
+    try { localStorage.setItem('stats_' + uid, JSON.stringify(s)); } catch (e) {}
+  };
+  const oldFixtures = makeFixtures;
+  makeFixtures = () => { change(s => s.cups++); return oldFixtures(); };
+  const oldLeave = leaveMatches;   // wywoływane po udanym zapisie kolejki
+  leaveMatches = () => {
+    const played = playing === 'group' ? fixtures[round - 1] : knockout[koRound - 1];
+    change(s => played.forEach(m => { s.matches++; s.goals += m.score[0] + m.score[1]; }));
+    oldLeave();
+  };
+  setInterval(() => { if (!document.hidden) { change(s => s.time += 5); show(); } }, 5000);
+
+  // ===== PROFIL =====
+  // skóra, włosy, koszulka, czy kobieta
+  const AVATARS = [['#f1c27d','#4a2c12','#2f8cff'], ['#ffdbac','#e0a526','#e53935'], ['#8d5524','#111','#22a35a'], ['#ffdbac','#7a2e14','#b14dff',1]];
+  const svg = ([skin, hair, shirt, woman]) => `<svg viewBox="0 0 100 100">
+    ${woman ? `<path d="M22 45Q22 10 50 10T78 45L82 78H18Z" fill="${hair}"/>` : ''}
+    <path d="M14 100Q18 70 50 70T86 100Z" fill="${shirt}"/><rect x="43" y="60" width="14" height="14" fill="${skin}"/>
+    <ellipse cx="50" cy="43" rx="22" ry="25" fill="${skin}"/>
+    <path d="${woman ? 'M27 42Q26 15 52 16Q73 18 74 40Q56 36 48 24Q42 38 27 42Z' : 'M27 40Q24 14 50 15T73 40Q66 27 50 29T27 40Z'}" fill="${hair}"/>
+    <circle cx="41" cy="44" r="3" fill="#222"/><circle cx="59" cy="44" r="3" fill="#222"/>
+    <path d="M41 55Q50 62 59 55" stroke="#7a2a20" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+
+  // pl, en, de, es, ru
+  const T = {
+    time: ['Czas grania:','Play time:','Spielzeit:','Tiempo de juego:','Время в игре:'],
+    cups: ['Stworzone turnieje:','Tournaments created:','Erstellte Turniere:','Torneos creados:','Создано турниров:'],
+    goals: ['Bramki na turniejach:','Tournament goals:','Turniertore:','Goles en torneos:','Голы в турнирах:'],
+    matches: ['Mecze na turniejach:','Tournament matches:','Turnierspiele:','Partidos en torneos:','Матчи в турнирах:'],
+    nick: ['Zmień nick','Change nickname','Nickname ändern','Cambiar apodo','Сменить ник'],
+    bad: ['3–10 znaków: litery, cyfry, _','3–10 characters: letters, numbers, _','3–10 Zeichen','3–10 caracteres','3–10 символов'],
+    like: ['👍 Daj łapkę w górę','👍 Give a thumbs up','👍 Daumen hoch','👍 Dar me gusta','👍 Поставить лайк'],
+    fail: ['Nie udało się. Spróbuj później.','Failed. Try later.','Fehlgeschlagen.','No se pudo.','Не получилось.']
+  };
+  const tx = k => T[k][Math.max(0, ['pl','en','de','es','ru'].indexOf(document.documentElement.lang))];
+
+  const panel = document.querySelector('#profile .panel');
+  const $ = id => document.getElementById(id);
+  const pickBox = el('div', ''); pickBox.id = 'avatar-pick';
+  AVATARS.forEach((a, i) => {
+    const b = el('button', '');
+    b.type = 'button';
+    b.innerHTML = svg(a);
+    b.setAttribute('aria-label', 'Avatar ' + (i + 1));
+    b.onclick = () => { change(s => s.avatar = i); show(); };
+    pickBox.append(b);
+  });
+  $('profile-nick').before(pickBox);
+  $('profile-nick').insertAdjacentHTML('afterend',
+    '<button type="button" class="p-btn" id="nick-open"></button><div id="nick-edit" hidden><input id="new-nick" maxlength="10"><button type="button" class="p-btn" id="nick-ok">✔</button></div>');
+  $('logout').insertAdjacentHTML('beforebegin',
+    '<hr id="p-line">' + ['time','cups','goals','matches'].map(k => `<div class="row"><span id="l-${k}"></span><span id="v-${k}"></span></div>`).join('') +
+    '<div id="like-box"><button type="button" class="p-btn" id="like" hidden></button><div id="likes"></div></div>');
+
+  function show() {
+    const s = read(), min = Math.floor(s.time / 60);
+    panel.querySelector('.avatar').innerHTML = svg(AVATARS[s.avatar]);
+    [...pickBox.children].forEach((b, i) => b.classList.toggle('on', i === s.avatar));
+    ['time','cups','goals','matches'].forEach(k => {
+      $('l-' + k).textContent = tx(k);
+      $('v-' + k).textContent = k === 'time' ? Math.floor(min / 60) + ' h ' + min % 60 + ' min' : s[k];
+    });
+    $('nick-open').textContent = '✏️ ' + tx('nick');
+    $('like').textContent = tx('like');
+  }
+  show();
+
+  // ===== FIREBASE: nick i łapki =====
+  const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
+  (async () => {
+    const [app, A, F] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(SDK + 'firebase-' + n + '.js')));
+    while (!app.getApps().length) await new Promise(r => setTimeout(r, 200));
+    const auth = A.getAuth(app.getApp()), db = F.getFirestore(app.getApp());
+
+    async function likes() {
+      if (!auth.currentUser) return;
+      try {
+        const mine = await F.getDoc(F.doc(db, 'likes', auth.currentUser.uid));
+        const all = await F.getCountFromServer(F.collection(db, 'likes'));
+        $('like').hidden = mine.exists();
+        $('likes').textContent = '👍 ' + all.data().count;
+      } catch (e) { $('like').hidden = true; $('likes').textContent = tx('fail'); }
+    }
+    A.onAuthStateChanged(auth, u => { uid = u ? u.uid : 'guest'; $('like').hidden = true; $('likes').textContent = ''; show(); });
+    $('account').addEventListener('click', () => { show(); likes(); });
+
+    $('like').onclick = async () => {
+      $('like').hidden = true;
+      try { await F.setDoc(F.doc(db, 'likes', auth.currentUser.uid), { at: Date.now() }); } catch (e) {}
+      likes();
+    };
+    $('nick-open').onclick = () => { $('nick-edit').hidden = !$('nick-edit').hidden; };
+    $('nick-ok').onclick = async () => {
+      const value = $('new-nick').value.trim();
+      if (!/^[\p{L}\p{N}_]{3,10}$/u.test(value)) { alert(tx('bad')); return; }
+      try {
+        await A.updateProfile(auth.currentUser, { displayName: value });
+        $('nick-edit').hidden = true;
+        document.documentElement.lang = document.documentElement.lang;   // odświeża nick
+      } catch (e) { alert(tx('fail')); }
+    };
+  })().catch(() => {});
+})();
+</script>
 </body>
 </html>
