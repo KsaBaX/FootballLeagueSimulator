@@ -3606,6 +3606,59 @@
     return [randomGoals(1.25 * Math.exp(0.7 * d)), randomGoals(1.25 * Math.exp(-0.7 * d))];
   };
 
+  // ===== MECZ O 3. MIEJSCE (tylko mundial) =====
+  Object.assign(WORDS.pl, { 'Third place match': 'Mecz o 3. miejsce', 'Third place': '3. miejsce' });
+  Object.assign(WORDS.de, { 'Third place match': 'Spiel um Platz 3', 'Third place': '3. Platz' });
+  Object.assign(WORDS.es, { 'Third place match': 'Partido por el tercer puesto', 'Third place': 'Tercer puesto' });
+  Object.assign(WORDS.ru, { 'Third place match': 'Матч за 3-е место', 'Third place': '3-е место' });
+  const bronzeAt = () => knockout.findIndex(r => r[0].bronze);
+
+  const bracketBefore = renderBracket;
+  renderBracket = () => {
+    sync();
+    // po zapisaniu półfinałów: przegrani grają przed finałem
+    if (wc && bronzeAt() < 0 && koRound > 0 && koRound === knockout.length - 1 && knockout[koRound - 1].length === 2) {
+      const [x, y] = knockout[koRound - 1];
+      knockout.splice(koRound, 0, [{ home: loser(x), away: loser(y), score: null, bronze: true }]);
+    }
+    const at = bronzeAt();
+    if (at < 0) { bracketBefore(); return; }
+    const all = knockout, done = koRound;
+    knockout = all.filter((r, i) => i !== at);   // drabinka bez meczu o 3. miejsce
+    koRound = done > at ? done - 1 : done;
+    bracketBefore();
+    knockout = all;
+    koRound = done;
+    const m = all[at][0];
+    const side = n => {
+      const flag = n ? m.away : m.home;
+      const goals = m.score ? m.score[n] + (m.pens ? ' (' + m.pens[n] + ')' : '') : '–';
+      return el('div', 'tie-team' + (!m.score ? '' : winner(m) === flag ? ' won' : ' out'), teamLine(flag), el('b', '', goals));
+    };
+    const final = [...document.querySelectorAll('#tree .stage')].find(c => c.querySelector('h3').textContent === t('Final'));
+    final.querySelector('.ties').append(el('div', '', el('h3', '', '🥉 ' + t('Third place match')), el('div', 'tie', side(0), side(1))));
+    if (done === at) $('#ko-schedule').textContent = t('Schedule') + ' – ' + t('Third place match');
+  };
+
+  const matchesBefore = renderMatches;
+  renderMatches = () => {
+    matchesBefore();
+    if (playing !== 'ko' || !currentMatches()[0].bronze) return;
+    $('#round-title').textContent = $('#match-list .match-label').textContent = t('Third place match');
+  };
+
+  const summaryBefore = renderSummary;
+  renderSummary = () => {
+    summaryBefore();
+    const at = bronzeAt();
+    if (at < 0) return;
+    const third = knockout[at][0], final = knockout[knockout.length - 1][0];
+    const cards = $('#summary-cards');
+    const best = cards.children[3];
+    best.replaceChildren(best.firstChild, ...[winner(final), loser(final), winner(third), loser(third)].map(teamLine));
+    cards.children[1].after(el('div', 'group-box', el('h3', '', '🥉 ' + t('Third place')), teamLine(winner(third))));
+  };
+
   // ===== MUZYKA: mundial gra worldcup.mp3 =====
   const inside = ['settings', 'hosts', 'squad', 'mode', 'manual', 'draw', 'loading', 'tables', 'matches', 'bracket', 'summary'];
   const music = new MutationObserver(() => {
