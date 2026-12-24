@@ -3422,7 +3422,7 @@
     'qatar iraq nireland tunisia albania uae jamaica honduras ghana iceland capeverde jordan nmacedonia georgia finland israel montenegro kosovo bolivia guinea ' +
     'curacao oman angola newzealand benin haiti gabon syria uganda thailand zambia palestine bulgaria belarus china bahrain guatemala mozambique vietnam tajikistan').split(' ');
 
-  for (const n of [32, 64]) teamsSelect.add(new Option(n, n));
+  for (const n of [32, 48, 64]) teamsSelect.add(new Option(n, n));
   let wc = false;
   function setMode(on) {
     wc = on;
@@ -3439,7 +3439,7 @@
   }
 
   // limit gospodarzy i nazwy, bez zmian w głównym skrypcie
-  const limit = () => ({ 24: 2, 32: 2, 64: 4 })[teamsSelect.value] || 1;
+  const limit = () => ({ 24: 2, 32: 2, 48: 3, 64: 4 })[teamsSelect.value] || 1;
   const letter = i => t('Group') + ' ' + String.fromCharCode(65 + i);
   const setText = (selector, name) => document.querySelectorAll(selector).forEach((n, i) => n.textContent = name(i));
   teamsSelect.addEventListener('change', e => {
@@ -3524,7 +3524,26 @@
     setText('#group-tables h3', letter);
     if (round && groupCount() >= 8)
       $('#legend').childNodes[1].textContent = t(groupCount() === 8 ? 'round of 16' : 'round of 32');
+    if (round && groupCount() === 12) showThirds();
   };
+  // 48 drużyn: 8 najlepszych trzecich miejsc też awansuje
+  function showThirds() {
+    const tables = document.querySelectorAll('#group-tables table');
+    const thirds = groups.map((g, i) => ({ ...standings(g)[2], group: i })).sort(overall);
+    const table = el('table', '', tables[0].rows[0].cloneNode(true));
+    thirds.forEach((r, n) => {
+      const row = tables[r.group].rows[3].cloneNode(true);
+      row.className = n < 8 ? 'third' : '';
+      row.cells[0].textContent = n + 1;
+      row.cells[1].replaceChildren(teamLine(r.flag));
+      tables[r.group].rows[3].className = row.className;
+      table.append(row);
+    });
+    $('#thirds').replaceChildren(el('div', 'group-box', el('h3', '', t('Third places')), table));
+    const dot = el('i');
+    dot.style.background = '#8cdc5a';
+    $('#legend').childNodes[1].after(dot, t('best third places'));
+  }
   const oldBracket = renderBracket;
   renderBracket = () => {
     sync();
@@ -3549,6 +3568,7 @@
   firstKnockoutRound = () => {
     if (groups.length < 8) return oldKnockout();
     const g = groups.map(x => standings(x).map(r => r.flag));
+    if (groups.length === 12) return knockout48(g);
     const first = [], second = [];
     for (let i = 0; i < g.length; i += 2) {
       first.push([g[i][0], g[i + 1][1]]);
@@ -3557,6 +3577,27 @@
     return [...first, ...second].map(([home, away]) => ({ home, away, score: null }));
   };
 
+  // układ 1/16 jak na MŚ 2026
+  function knockout48(g) {
+    const best = groups.map((x, i) => ({ ...standings(x)[2], group: 'ABCDEFGHIJKL'[i] })).sort(overall).slice(0, 8);
+    // z których grup może przyjść rywal z 3. miejsca (dla 1E, 1I, 1D, 1G, 1A, 1L, 1B, 1K)
+    const allowed = ['ABCDF', 'CDFGH', 'BEFIJ', 'AEHIJ', 'CEFHI', 'EHIJK', 'EFGIJ', 'DEIJL'];
+    const assign = (slot, left) => {
+      if (slot === 8) return [];
+      for (const team of left) {
+        if (!allowed[slot].includes(team.group)) continue;
+        const rest = assign(slot + 1, left.filter(x => x !== team));
+        if (rest) return [team.flag, ...rest];
+      }
+      return null;
+    };
+    const [E3, I3, D3, G3, A3, L3, B3, K3] = assign(0, best) || best.map(x => x.flag);
+    const [A, B, C, D, E, F, G, H_, I, J, K, L] = g;
+    return [[E[0], E3], [I[0], I3], [A[1], B[1]], [F[0], C[1]], [K[1], L[1]], [H_[0], J[1]], [D[0], D3], [G[0], G3],
+            [C[0], F[1]], [E[1], I[1]], [A[0], A3], [L[0], L3], [J[0], H_[1]], [D[1], G[1]], [B[0], B3], [K[0], K3]]
+      .map(([home, away]) => ({ home, away, score: null }));
+  }
+
   const oldSimulate = simulate;
   simulate = m => {
     if (!wc) return oldSimulate(m);
@@ -3564,6 +3605,17 @@
     const d = power(m.home) - power(m.away);
     return [randomGoals(1.25 * Math.exp(0.7 * d)), randomGoals(1.25 * Math.exp(-0.7 * d))];
   };
+
+  // ===== MUZYKA: mundial gra worldcup.mp3 =====
+  const inside = ['settings', 'hosts', 'squad', 'mode', 'manual', 'draw', 'loading', 'tables', 'matches', 'bracket', 'summary'];
+  const music = new MutationObserver(() => {
+    const id = activeScreen();
+    const track = inside.includes(id) ? (wc ? 'worldcup.mp3' : 'euro.mp3') : id === 'euro' ? 'euro.mp3' : 'doping.mp3';
+    if (chant.src.endsWith('/' + track)) return;
+    chant.src = track;
+    if (!muted && !document.hidden) chant.play().catch(() => {});
+  });
+  document.querySelectorAll('.screen').forEach(s => music.observe(s, { attributes: true, attributeFilter: ['class'] }));
 
   setLanguage(document.documentElement.lang || 'en');
   setMode(false);
