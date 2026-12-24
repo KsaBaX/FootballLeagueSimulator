@@ -2528,5 +2528,151 @@
   document.fonts.ready.then(paint);
   document.fonts.load("40px 'Bebas Neue'").then(paint);
 </script>
+<!-- ===== ACCOUNT (optional: the game works without logging in) ===== -->
+<style>
+  #account { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; z-index: 3;
+    max-width: 60vw; padding: 8px 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    font-size: 1.3rem; color: #fff; background: rgba(0,0,0,.55); border: 2px solid #fff; border-radius: 12px; }
+  body.league-page #account { display: none; }
+  #auth { position: fixed; inset: 0; z-index: 10; display: flex; padding: 20px; overflow-y: auto;
+    background: rgba(0,0,0,.75); color: #fff; text-align: center; letter-spacing: 1px; }
+  #auth[hidden], #auth [hidden] { display: none; }
+  #auth .panel { margin: auto; width: min(400px, 100%); background: #0b1026; }
+  #auth h3 { font-weight: 400; font-size: 2.2rem; color: #ffe259; margin-bottom: 12px; }
+  #auth input { display: block; width: 100%; margin-bottom: 12px; padding: 12px; font-size: 1.1rem;
+    font-family: system-ui, sans-serif; border: 0; border-radius: 10px; color: #111; background: #fff; }
+  #auth .main-button { width: 100%; margin: 6px 0 12px; font-size: 1.7rem; }
+  #auth .link { display: block; margin: 8px auto; font-size: 1.2rem; color: #8fd8ff; background: none; border: 0; text-decoration: underline; }
+  #auth-message { min-height: 1.4em; font-size: 1.2rem; color: #ffb4ac; }
+  #auth-user { font-family: system-ui, sans-serif; margin-bottom: 16px; overflow-wrap: anywhere; }
+</style>
+<button type="button" id="account"></button>
+<div id="auth" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <h3 id="auth-title"></h3>
+    <form id="auth-form">
+      <input id="email" type="email" autocomplete="email" placeholder="E-mail" required>
+      <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+      <button type="submit" class="main-button" id="auth-submit"></button>
+      <button type="button" class="link" id="auth-switch"></button>
+      <button type="button" class="link" id="auth-forgot"></button>
+    </form>
+    <div id="auth-logged" hidden>
+      <div id="auth-user"></div>
+      <button type="button" class="main-button" id="logout"></button>
+    </div>
+    <div id="auth-message" role="alert"></div>
+    <button type="button" class="back" id="auth-close"></button>
+  </div>
+</div>
+<script type="module">
+  const firebaseConfig = {
+    apiKey: "AIzaSyAY_Ypkw5uNmRxrHpDImXkHO_LQu4DjNg0",
+    authDomain: "football-league-simulator.firebaseapp.com",
+    projectId: "football-league-simulator",
+    storageBucket: "football-league-simulator.firebasestorage.app",
+    messagingSenderId: "719421918016",
+    appId: "1:719421918016:web:411c097b2cff874e3308a5"
+  };
+  const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
+
+  // order: pl, en, de, es, ru
+  const LANGS = ['pl', 'en', 'de', 'es', 'ru'];
+  const TEXT = {
+    login:    ['Zaloguj się', 'Log in', 'Anmelden', 'Iniciar sesión', 'Войти'],
+    register: ['Załóż konto', 'Create account', 'Konto erstellen', 'Crear cuenta', 'Создать аккаунт'],
+    toRegister: ['Nie masz konta? Załóż je', 'No account? Create one', 'Kein Konto? Erstelle eins', '¿No tienes cuenta? Créala', 'Нет аккаунта? Создайте'],
+    toLogin:  ['Masz już konto? Zaloguj się', 'Have an account? Log in', 'Schon ein Konto? Anmelden', '¿Ya tienes cuenta? Entra', 'Есть аккаунт? Войдите'],
+    forgot:   ['Nie pamiętasz hasła?', 'Forgot your password?', 'Passwort vergessen?', '¿Olvidaste la contraseña?', 'Забыли пароль?'],
+    password: ['Hasło (min. 6 znaków)', 'Password (min. 6 characters)', 'Passwort (min. 6 Zeichen)', 'Contraseña (mín. 6 caracteres)', 'Пароль (мин. 6 символов)'],
+    account:  ['Twoje konto', 'Your account', 'Dein Konto', 'Tu cuenta', 'Ваш аккаунт'],
+    logout:   ['Wyloguj się', 'Log out', 'Abmelden', 'Cerrar sesión', 'Выйти'],
+    close:    ['Zamknij', 'Close', 'Schließen', 'Cerrar', 'Закрыть'],
+    wait:     ['Chwila...', 'One moment...', 'Moment...', 'Un momento...', 'Секунду...'],
+    resetSent: ['Jeśli konto istnieje, wysłaliśmy e-mail (sprawdź też spam).', 'If the account exists, we sent an e-mail (check spam too).', 'Falls das Konto existiert, wurde eine E-Mail gesendet.', 'Si la cuenta existe, hemos enviado un correo.', 'Если аккаунт существует, мы отправили письмо.'],
+    needEmail: ['Najpierw wpisz swój e-mail.', 'Type your e-mail first.', 'Gib zuerst deine E-Mail ein.', 'Escribe primero tu correo.', 'Сначала введите e-mail.'],
+    badLogin: ['Zły e-mail lub hasło.', 'Wrong e-mail or password.', 'Falsche E-Mail oder Passwort.', 'Correo o contraseña incorrectos.', 'Неверный e-mail или пароль.'],
+    used:     ['Ten e-mail ma już konto.', 'This e-mail already has an account.', 'Diese E-Mail hat schon ein Konto.', 'Este correo ya tiene cuenta.', 'Этот e-mail уже занят.'],
+    badEmail: ['Niepoprawny e-mail.', 'Invalid e-mail.', 'Ungültige E-Mail.', 'Correo no válido.', 'Неверный e-mail.'],
+    weak:     ['Hasło jest za słabe.', 'Password is too weak.', 'Passwort ist zu schwach.', 'La contraseña es débil.', 'Слишком слабый пароль.'],
+    tooMany:  ['Za dużo prób. Spróbuj później.', 'Too many attempts. Try later.', 'Zu viele Versuche.', 'Demasiados intentos.', 'Слишком много попыток.'],
+    offline:  ['Brak połączenia z internetem.', 'No internet connection.', 'Keine Internetverbindung.', 'Sin conexión.', 'Нет подключения.'],
+    other:    ['Coś poszło nie tak.', 'Something went wrong.', 'Etwas ist schiefgelaufen.', 'Algo salió mal.', 'Что-то пошло не так.']
+  };
+  const ERRORS = {
+    'auth/invalid-credential': 'badLogin', 'auth/wrong-password': 'badLogin', 'auth/user-not-found': 'badLogin',
+    'auth/email-already-in-use': 'used', 'auth/invalid-email': 'badEmail', 'auth/weak-password': 'weak',
+    'auth/too-many-requests': 'tooMany', 'auth/network-request-failed': 'offline'
+  };
+
+  const $ = id => document.getElementById(id);
+  const t = key => TEXT[key][Math.max(0, LANGS.indexOf(document.documentElement.lang))];
+  let api = null, auth = null, user = null, registering = false, message = '', code = '';
+
+  function render() {
+    $('account').textContent = '👤 ' + (user ? user.email : t('login'));
+    $('auth-title').textContent = t(user ? 'account' : registering ? 'register' : 'login');
+    $('auth-form').hidden = !!user;
+    $('auth-logged').hidden = !user;
+    $('auth-user').textContent = user ? user.email : '';
+    $('password').placeholder = t('password');
+    $('password').autocomplete = registering ? 'new-password' : 'current-password';
+    $('auth-submit').textContent = t(registering ? 'register' : 'login');
+    $('auth-switch').textContent = t(registering ? 'toLogin' : 'toRegister');
+    $('auth-forgot').textContent = t('forgot');
+    $('auth-forgot').hidden = registering;
+    $('logout').textContent = t('logout');
+    $('auth-close').textContent = t('close');
+    $('auth-message').textContent = message ? t(message) + (message === 'other' && code ? ' (' + code + ')' : '') : '';
+  }
+  const say = (key, errorCode = '') => { message = key; code = errorCode; render(); };
+
+  // Firebase is loaded from the internet; without it the game still works
+  const ready = Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')])
+    .then(([app, a]) => {
+      api = a;
+      auth = a.getAuth(app.initializeApp(firebaseConfig));
+      a.onAuthStateChanged(auth, u => { user = u; message = ''; render(); });
+    })
+    .catch(() => {});
+
+  async function run(action, done = '') {
+    say('wait');
+    $('auth-submit').disabled = true;
+    try {
+      await ready;
+      if (!auth) { say('offline'); return; }
+      await action();
+      say(done);
+    } catch (e) {
+      say(ERRORS[e.code] || 'other', e.code);
+    } finally {
+      $('auth-submit').disabled = false;
+    }
+  }
+
+  $('auth-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const email = $('email').value.trim(), password = $('password').value;
+    run(async () => {
+      if (registering) await api.createUserWithEmailAndPassword(auth, email, password);
+      else await api.signInWithEmailAndPassword(auth, email, password);
+      $('password').value = '';
+      $('auth').hidden = true;
+    });
+  });
+  $('auth-forgot').addEventListener('click', () => {
+    const email = $('email').value.trim();
+    if (!email) { say('needEmail'); return; }
+    run(() => api.sendPasswordResetEmail(auth, email), 'resetSent');
+  });
+  $('logout').addEventListener('click', () => run(() => api.signOut(auth)));
+  $('auth-switch').addEventListener('click', () => { registering = !registering; say(''); });
+  $('account').addEventListener('click', () => { $('auth').hidden = false; say(''); });
+  $('auth-close').addEventListener('click', () => { $('auth').hidden = true; });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') $('auth').hidden = true; });
+  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  render();
+</script>
 </body>
 </html>
