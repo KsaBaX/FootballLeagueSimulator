@@ -3326,5 +3326,248 @@
     watcher.observe(s, { attributes: true, attributeFilter: ['class'] }));
 })();
 </script>  
+<!-- ===== MISTRZOSTWA ŚWIATA + AUTO DOBÓR (wklej jako OSTATNI blok, tuż przed </body>) ===== -->
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const EURO_RANK = [...RANKING];
+  // skróty do flag: poziome pasy, pionowe pasy, koło, wielokąt
+  const H = (...c) => c.map((k, i) => [0, i * 64 / c.length, 96, 64 / c.length + 1, '#' + k]);
+  const V = (...c) => c.map((k, i) => [i * 96 / c.length, 0, 96 / c.length + 1, 64, '#' + k]);
+  const C = (k, x = 48, y = 32, r = 11) => ({ c: '#' + k, o: [x, y, r] });
+  const P = (k, ...p) => ({ c: '#' + k, p });
+  const S = (k, x = 48, y = 32, r = 11) => star(x, y, r, '#' + k);
+  const B = (k, x, y, w, h) => [x, y, w, h, '#' + k];
+
+  // id, EN, PL, flaga (uproszczona)
+  [
+    ['argentina','Argentina','Argentyna',[...H('75aadb','fff','75aadb'),C('f6b40e',48,32,8)]],
+    ['brazil','Brazil','Brazylia',[...H('009c3b'),P('ffdf00',48,6,90,32,48,58,6,32),C('002776')]],
+    ['morocco','Morocco','Maroko',[...H('c1272d'),S('006233',48,32,15)]],
+    ['colombia','Colombia','Kolumbia',H('fcd116','fcd116','003893','ce1126')],
+    ['mexico','Mexico','Meksyk',[...V('006847','fff','ce1126'),C('8c6239',48,32,8)]],
+    ['usa','USA','USA',[...H('b22234','fff','b22234','fff','b22234','fff','b22234'),B('3c3b6e',0,0,42,35),S('fff',21,17,10)]],
+    ['japan','Japan','Japonia',[...H('fff'),C('bc002d',48,32,18)]],
+    ['senegal','Senegal','Senegal',[...V('00853f','fdef42','e31b23'),S('00853f')]],
+    ['uruguay','Uruguay','Urugwaj',[...H('fff','0038a8','fff','0038a8','fff','0038a8','fff','0038a8','fff'),B('fff',0,0,40,36),C('fcd116',20,18)]],
+    ['iran','Iran','Iran',[...H('239f40','fff','da0000'),C('da0000',48,32,7)]],
+    ['ecuador','Ecuador','Ekwador',[...H('ffdd00','ffdd00','034ea2','ed1c24'),C('8c6239')]],
+    ['canada','Canada','Kanada',[...V('d52b1e','fff','fff','d52b1e'),S('d52b1e',48,32,17)]],
+    ['egypt','Egypt','Egipt',[...H('ce1126','fff','000'),C('c09300',48,32,8)]],
+    ['australia','Australia','Australia',[...H('00247d'),B('fff',0,13,40,6),B('fff',17,0,6,32),S('fff',22,48,9),S('fff',72,18,6),S('fff',76,48,6)]],
+    ['ivorycoast','Ivory Coast','Wybrzeże Kości Słoniowej',V('f77f00','fff','009e60')],
+    ['nigeria','Nigeria','Nigeria',V('008751','fff','008751')],
+    ['southkorea','South Korea','Korea Południowa',[...H('fff'),C('0047a0',48,32,15),P('cd2e3a',33,32,36,22,48,17,60,22,63,32)]],
+    ['paraguay','Paraguay','Paragwaj',[...H('d52b1e','fff','0038a8'),C('009b3a',48,32,7)]],
+    ['algeria','Algeria','Algieria',[...V('006233','fff'),C('d21034',48,32,15),C('fff',53,32,12),S('d21034',56,32,8)]],
+    ['drcongo','DR Congo','Demokratyczna Republika Konga',[...H('007fff'),P('f7d618',0,50,78,0,96,0,96,14,18,64,0,64),P('ce1021',0,56,87,0,96,0,96,8,9,64,0,64),S('f7d618',18,15)]],
+    ['cameroon','Cameroon','Kamerun',[...V('007a5e','ce1126','fcd116'),S('fcd116')]],
+    ['mali','Mali','Mali',V('14b53a','fcd116','ce1126')],
+    ['panama','Panama','Panama',[...H('fff'),B('da121a',48,0,48,32),B('072357',0,32,48,32),S('072357',24,16),S('da121a',72,48)]],
+    ['southafrica','South Africa','Republika Południowej Afryki',[...H('de3831','002395'),B('fff',0,21,96,22),B('007a4d',0,25,96,14),P('007a4d',0,0,20,0,52,32,20,64,0,64),P('000',0,12,22,32,0,52)]],
+    ['venezuela','Venezuela','Wenezuela',[...H('fc0','00247d','cf142b'),S('fff',36,34,5),S('fff',48,30,5),S('fff',60,34,5)]],
+    ['chile','Chile','Chile',[...H('fff','d52b1e'),B('0039a6',0,0,32,32),S('fff',16,16)]],
+    ['peru','Peru','Peru',V('d91023','fff','d91023')],
+    ['saudiarabia','Saudi Arabia','Arabia Saudyjska',[...H('006c35'),B('fff',24,20,48,8),B('fff',24,44,48,4)]],
+    ['costarica','Costa Rica','Kostaryka',H('002b7f','fff','ce1126','ce1126','fff','002b7f')],
+    ['burkinafaso','Burkina Faso','Burkina Faso',[...H('ef2b2d','009e49'),S('fcd116')]],
+    ['uzbekistan','Uzbekistan','Uzbekistan',[...H('0099b5','fff','1eb53a'),B('ce1126',0,20,96,2),B('ce1126',0,42,96,2),C('fff',16,11,8),C('0099b5',20,11,7)]],
+    ['qatar','Qatar','Katar',[...H('8a1538'),P('fff',0,0,28,0,40,7,28,14,40,21,28,28,40,36,28,43,40,50,28,57,40,64,0,64)]],
+    ['iraq','Iraq','Irak',[...H('ce1126','fff','000'),B('007a3d',32,28,32,8)]],
+    ['tunisia','Tunisia','Tunezja',[...H('e70013'),C('fff',48,32,18),C('e70013',48,32,13),C('fff',52,32,10),S('e70013',53,32,8)]],
+    ['uae','United Arab Emirates','Zjednoczone Emiraty Arabskie',[...H('00732f','fff','000'),B('f00',0,0,26,64)]],
+    ['jamaica','Jamaica','Jamajka',[...H('009b3a'),P('000',0,0,48,32,0,64),P('000',96,0,48,32,96,64),P('fed100',0,0,10,0,96,57,96,64,86,64,0,7),P('fed100',86,0,96,0,96,7,10,64,0,64,0,57)]],
+    ['honduras','Honduras','Honduras',[...H('0073cf','fff','0073cf'),S('0073cf',48,32,7)]],
+    ['ghana','Ghana','Ghana',[...H('ce1126','fcd116','006b3f'),S('000')]],
+    ['capeverde','Cape Verde','Republika Zielonego Przylądka',[...H('003893'),B('fff',0,36,96,12),B('cf2027',0,40,96,4),C('f7d116',36,42,13),C('003893',36,42,9)]],
+    ['jordan','Jordan','Jordania',[...H('000','fff','007a3d'),P('ce1126',0,0,48,32,0,64),S('fff',16,32,7)]],
+    ['bolivia','Bolivia','Boliwia',H('d52b1e','f9e300','007934')],
+    ['guinea','Guinea','Gwinea',V('ce1126','fcd116','009460')],
+    ['curacao','Curaçao','Curaçao',[...H('002b7f'),B('f9e814',0,40,96,8),S('fff',18,15,8),S('fff',34,24,10)]],
+    ['oman','Oman','Oman',[...H('fff','db161b','008000'),B('db161b',0,0,26,64)]],
+    ['angola','Angola','Angola',[...H('cc092f','000'),S('ffcb00')]],
+    ['newzealand','New Zealand','Nowa Zelandia',[...H('00247d'),B('fff',0,13,40,6),B('fff',17,0,6,32),S('cc142b',72,16,7),S('cc142b',62,34,7),S('cc142b',82,32,7),S('cc142b',72,52,7)]],
+    ['benin','Benin','Benin',[...H('fcd116','e8112d'),B('008751',0,0,38,64)]],
+    ['haiti','Haiti','Haiti',[...H('00209f','d21034'),B('fff',34,20,28,24)]],
+    ['gabon','Gabon','Gabon',H('009e60','fcd116','3a75c4')],
+    ['syria','Syria','Syria',[...H('007a3d','fff','000'),S('ce1126',30,32,8),S('ce1126',48,32,8),S('ce1126',66,32,8)]],
+    ['uganda','Uganda','Uganda',[...H('000','fcdc04','d90000','000','fcdc04','d90000'),C('fff',48,32,12)]],
+    ['thailand','Thailand','Tajlandia',H('a51931','fff','2d2a4a','2d2a4a','fff','a51931')],
+    ['zambia','Zambia','Zambia',[...H('198a00'),B('de2010',60,30,12,34),B('000',72,30,12,34),B('ef7d00',84,30,12,34),C('ef7d00',78,18,7)]],
+    ['palestine','Palestine','Palestyna',[...H('000','fff','007a3d'),P('ce1126',0,0,40,32,0,64)]],
+    ['china','China','Chiny',[...H('de2910'),S('ffde00',20,18,13),S('ffde00',40,8,4),S('ffde00',46,18,4),S('ffde00',40,30,4)]],
+    ['bahrain','Bahrain','Bahrajn',[...H('ce1126'),P('fff',0,0,28,0,42,6,28,13,42,19,28,26,42,32,28,38,42,45,28,51,42,58,28,64,0,64)]],
+    ['guatemala','Guatemala','Gwatemala',[...V('4997d0','fff','4997d0'),C('5a8f3c',48,32,8)]],
+    ['mozambique','Mozambique','Mozambik',[...H('007168','000','fce100'),P('d21034',0,0,48,32,0,64),S('fce100',17,32)]],
+    ['vietnam','Vietnam','Wietnam',[...H('da251d'),S('ff0',48,32,18)]],
+    ['tajikistan','Tajikistan','Tadżykistan',[...H('cc0000','fff','fff','006600'),S('f8c300',48,32,7)]]
+  ].forEach(([id, en, pl, flag]) => {
+    FLAGS[id] = flag;
+    HOSTS.push([id, en]);
+    WORDS.pl[en] = pl;
+    ['de', 'es', 'ru'].forEach(l => WORDS[l][en] = en);
+    const b = el('button', 'country', miniFlag(id), el('span', '', en));
+    b.type = 'button';
+    b.dataset.flag = id;
+    b.firstChild.className = 'flag';
+    hostList.append(b);
+    texts.push({ node: b.lastChild.firstChild, original: en, english: en });
+  });
+  Object.assign(WORDS.pl, { 'Round of 32': '1/16 finału', 'round of 32': 'awans do 1/16 finału' });
+
+  // ranking MŚ (kolejność = siła)
+  const WC_RANK = ('spain argentina france england portugal brazil morocco belgium netherlands colombia germany switzerland mexico italy croatia usa japan senegal norway uruguay ' +
+    'denmark austria iran ecuador canada egypt australia ivorycoast nigeria southkorea paraguay algeria turkey sweden russia ukraine hungary poland drcongo greece ' +
+    'wales cameroon mali scotland panama serbia slovakia southafrica slovenia venezuela chile peru czechia saudiarabia costarica ireland bosnia romania burkinafaso uzbekistan ' +
+    'qatar iraq nireland tunisia albania uae jamaica honduras ghana iceland capeverde jordan nmacedonia georgia finland israel montenegro kosovo bolivia guinea ' +
+    'curacao oman angola newzealand benin haiti gabon syria uganda thailand zambia palestine bulgaria belarus china bahrain guatemala mozambique vietnam tajikistan').split(' ');
+
+  for (const n of [32, 64]) teamsSelect.add(new Option(n, n));
+  let wc = false;
+  function setMode(on) {
+    wc = on;
+    RANKING.splice(0, RANKING.length, ...(on ? WC_RANK : EURO_RANK));
+    [...teamsSelect.options].forEach(o => o.hidden = o.disabled = !on && o.value > 24);
+    if (!on && teamsSelect.value > 24) resetSettings();
+    hostList.querySelectorAll('.country').forEach(b => b.hidden = !RANKING.includes(b.dataset.flag));
+    RANKING.forEach(f => hostList.append(hostList.querySelector('[data-flag="' + f + '"]')));
+    title();
+  }
+  function title() {
+    const name = '🏆 ' + (wc ? t('World Cup') : 'Euro') + ' 🏆';
+    $('#settings h2').textContent = $('#tables h2').textContent = name;
+  }
+
+  // limit gospodarzy i nazwy, bez zmian w głównym skrypcie
+  const limit = () => ({ 24: 2, 32: 2, 64: 4 })[teamsSelect.value] || 1;
+  const letter = i => t('Group') + ' ' + String.fromCharCode(65 + i);
+  const setText = (selector, name) => document.querySelectorAll(selector).forEach((n, i) => n.textContent = name(i));
+  teamsSelect.addEventListener('change', e => {
+    e.stopImmediatePropagation();
+    $('#groups').textContent = teamsSelect.value / 4;
+    hosts = hosts.slice(0, limit());
+    showChosen();
+    squadChanged();
+    updateCorners();
+  }, true);
+  const oldHosts = refreshHosts;
+  refreshHosts = () => { oldHosts(); $('#host-count').textContent = picked.length + ' / ' + limit(); };
+  const oldManual = renderManual;
+  renderManual = () => { oldManual(); $('#manual-title').textContent = letter(step); };
+  const oldMatches = renderMatches;
+  renderMatches = () => {
+    oldMatches();
+    if (playing === 'group')
+      setText('#match-list .match > .match-label:first-child', i => letter(currentMatches()[i].group));
+    else if (currentMatches().length === 16) {
+      $('#round-title').textContent = t('Round of 32');
+      setText('#match-list .match > .match-label:first-child', () => t('Round of 32'));
+    }
+  };
+
+  // ===== AUTOMATYCZNY DOBÓR: wyżej w rankingu = dużo większa szansa =====
+  const draw = (pool, n) => pool
+    .map(f => ({ f, key: Math.random() ** (1 / ((1 - RANKING.indexOf(f) / RANKING.length) ** 4 + 0.01)) }))
+    .sort((a, b) => b.key - a.key).slice(0, n).map(x => x.f);
+  const label = () => '🎲 ' + (document.documentElement.lang === 'pl' ? 'Dobierz automatycznie' : 'Auto pick');
+  function autoButton(before, action) {
+    const b = el('button', 'main-button', label());
+    b.type = 'button';
+    b.style.margin = '0 auto 20px';
+    b.onclick = action;
+    before.before(b);
+    return b;
+  }
+  const hostAuto = autoButton(hostList, () => { picked = draw(RANKING, limit()); refreshHosts(); });
+  const squadAuto = autoButton($('#squad-list'), () => {
+    squad = draw(RANKING.filter(f => !hosts.includes(f)), teamsSelect.value - hosts.length);
+    groups = []; step = 0; drawn = false;
+    renderSquad();
+  });
+  new MutationObserver(() => { hostAuto.textContent = squadAuto.textContent = label(); title(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  // wybór gospodarzy: do 1, 2 lub 4
+  hostList.addEventListener('click', e => {
+    const b = e.target.closest('.country');
+    if (!b) return;
+    e.stopPropagation();
+    const id = b.dataset.flag;
+    picked = picked.includes(id) ? picked.filter(f => f !== id) : [...picked, id].slice(-limit());
+    refreshHosts();
+    updateCorners();
+  }, true);
+
+  // ===== WEJŚCIE I WYJŚCIE =====
+  $('.worldcup').addEventListener('click', () => {
+    $('#euro [data-go="settings"]').click();   // czysty, nowy turniej
+    setMode(true);
+  });
+  $('.euro').addEventListener('click', () => setMode(false));
+  $('#settings .back').addEventListener('click', e => {
+    if (wc) { e.stopImmediatePropagation(); showScreen('tournament'); }
+  }, true);
+
+  // ===== FORMAT TURNIEJU =====
+  const oldFixtures = makeFixtures;
+  makeFixtures = () => {
+    const f = oldFixtures();
+    f[0][0].wc = wc;   // zapamiętane razem z zapisem
+    return f;
+  };
+  const sync = () => { if (fixtures) setMode(!!fixtures[0][0].wc); };
+
+  const oldTables = renderTables;
+  renderTables = () => {
+    sync();
+    oldTables();
+    setText('#group-tables h3', letter);
+    if (round && groupCount() >= 8)
+      $('#legend').childNodes[1].textContent = t(groupCount() === 8 ? 'round of 16' : 'round of 32');
+  };
+  const oldBracket = renderBracket;
+  renderBracket = () => {
+    sync();
+    oldBracket();
+    if (knockout[0].length !== 16) return;
+    $('#tree h3').textContent = t('Round of 32');
+    if (koRound === 0) $('#ko-schedule').textContent = t('Schedule') + ' – ' + t('Round of 32');
+  };
+  const oldSummary = renderSummary;
+  renderSummary = () => { sync(); oldSummary(); };
+
+  const oldDraw = renderDraw;
+  renderDraw = () => {
+    oldDraw();
+    setText('#drawn h3', letter);
+    document.querySelectorAll('#drawn .group-box').forEach((box, i) =>
+      box.querySelectorAll('.position').forEach((p, n) => p.textContent = String.fromCharCode(65 + i) + (n + 1)));
+  };
+
+  // 32 drużyny -> 1/8, 64 drużyny -> 1/16
+  const oldKnockout = firstKnockoutRound;
+  firstKnockoutRound = () => {
+    if (groups.length < 8) return oldKnockout();
+    const g = groups.map(x => standings(x).map(r => r.flag));
+    const first = [], second = [];
+    for (let i = 0; i < g.length; i += 2) {
+      first.push([g[i][0], g[i + 1][1]]);
+      second.push([g[i + 1][0], g[i][1]]);
+    }
+    return [...first, ...second].map(([home, away]) => ({ home, away, score: null }));
+  };
+
+  const oldSimulate = simulate;
+  simulate = m => {
+    if (!wc) return oldSimulate(m);
+    const power = f => -RANKING.indexOf(f) / 55 + (hosts.includes(f) ? 0.12 : 0);
+    const d = power(m.home) - power(m.away);
+    return [randomGoals(1.25 * Math.exp(0.7 * d)), randomGoals(1.25 * Math.exp(-0.7 * d))];
+  };
+
+  setLanguage(document.documentElement.lang || 'en');
+  setMode(false);
+})();
+</script>  
 </body>
 </html>
